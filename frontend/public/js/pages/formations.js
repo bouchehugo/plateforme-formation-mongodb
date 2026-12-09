@@ -51,8 +51,8 @@ function actions(f) {
       <button type="button" class="btn btn-sm btn-outline-danger" data-action="supprimer" data-id="${f.id}">Supprimer</button>`;
   }
   if (role === 'etudiant') {
-    if (f.inscrit) return '<span class="badge text-bg-success">Inscrit</span>';
-    if (f.placesOccupees >= f.capaciteMax) return '<span class="badge text-bg-secondary">Complet</span>';
+    if (f.inscrit) return '<span class="badge badge-doux-success">Inscrit</span>';
+    if (f.placesOccupees >= f.capaciteMax) return '<span class="badge badge-doux-secondary">Complet</span>';
     return html`<button type="button" class="btn btn-sm btn-primary" data-action="inscrire" data-id="${f.id}">S’inscrire</button>`;
   }
   return html`<button type="button" class="btn btn-sm btn-outline-secondary" data-action="detail" data-id="${f.id}">Détail</button>`;

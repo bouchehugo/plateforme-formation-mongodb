@@ -36,16 +36,19 @@ function afficherEntete(utilisateur) {
 
   const droite = utilisateur
     ? html`
-      <span class="navbar-text small text-nowrap me-xl-2">${nom} <span class="badge text-bg-light text-primary ms-1">${LIBELLES_ROLES[role] ?? ''}</span></span>
-      <button type="button" class="btn btn-light btn-sm text-nowrap" id="bouton-deconnexion">Se déconnecter</button>`
-    : html`<a class="btn btn-light btn-sm" href="/connexion">Se connecter</a>`;
+      <span class="utilisateur-connecte text-nowrap me-xl-2">${nom} <span class="badge badge-doux-primary ms-1">${LIBELLES_ROLES[role] ?? ''}</span></span>
+      <button type="button" class="btn btn-outline-secondary btn-sm text-nowrap" id="bouton-deconnexion">Se déconnecter</button>`
+    : html`<a class="btn btn-primary btn-sm" href="/connexion">Se connecter</a>`;
 
   const entete = document.getElementById('entete');
   entete.innerHTML = html`
     <a class="visually-hidden-focusable btn btn-light m-2 position-absolute" href="#contenu">Aller au contenu</a>
-    <nav class="navbar navbar-expand-xl navbar-dark bg-primary">
+    <nav class="navbar navbar-expand-xl entete" aria-label="Navigation principale">
       <div class="container">
-        <a class="navbar-brand fw-semibold" href="${utilisateur ? pageAccueilDuRole(role) : '/'}">Plateforme de formation</a>
+        <a class="navbar-brand" href="${utilisateur ? pageAccueilDuRole(role) : '/'}">
+          <img src="/img/logo-mark.svg" alt="" width="34" height="34">
+          <span>Mon<span class="marque-campus">Campus</span></span>
+        </a>
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu-principal"
                 aria-controls="menu-principal" aria-expanded="false" aria-label="Ouvrir le menu">
           <span class="navbar-toggler-icon"></span>
@@ -54,7 +57,7 @@ function afficherEntete(utilisateur) {
           <ul class="navbar-nav me-auto">${brut(liens.join(''))}</ul>
           <div class="d-flex flex-column flex-xl-row align-items-xl-center gap-2 py-2 py-xl-0">
             <div class="dropdown d-none" id="badge-demo">
-              <button class="btn btn-warning btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">Démo</button>
+              <button class="btn btn-sm dropdown-toggle badge-doux-warning" type="button" data-bs-toggle="dropdown" aria-expanded="false">Démo</button>
               <div class="dropdown-menu dropdown-menu-end p-3 small" style="min-width: 18rem">
                 <p class="mb-2">Certaines données de cette page sont des <strong>données de démonstration</strong> :
                   la route correspondante n'existe pas encore dans l'API Symfony.</p>
@@ -90,8 +93,10 @@ function afficherEntete(utilisateur) {
 function afficherPied() {
   const pied = document.getElementById('pied');
   if (pied) {
-    pied.className = 'border-top py-3 small text-body-secondary mt-auto';
-    pied.innerHTML = '<div class="container">Projet Master 1 · Base de données NoSQL MongoDB</div>';
+    pied.className = 'pied py-3 small mt-auto';
+    pied.innerHTML = '<div class="container d-flex flex-wrap justify-content-between gap-2">'
+      + '<span><strong>MonCampus</strong> · Gestion des formations</span>'
+      + '<span>Projet Master 1 · Base de données NoSQL MongoDB</span></div>';
   }
 }
 

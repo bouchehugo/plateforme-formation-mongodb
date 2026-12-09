@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Accueil · Plateforme de formation</title>
+  <title>Accueil · MonCampus</title>
+  <link rel="icon" type="image/svg+xml" href="/img/logo-mark.svg">
   <link rel="stylesheet" href="/vendor/bootstrap/css/bootstrap.min.css">
   <link rel="stylesheet" href="/css/style.css">
 </head>
@@ -13,12 +14,17 @@
 
   <main id="contenu" class="flex-grow-1">
     <section class="hero py-5">
-      <div class="container">
-        <h1 class="display-6 fw-semibold">Gérez les formations de l'école</h1>
-        <p class="lead text-body-secondary">
-          Étudiants, formateurs, formations, inscriptions et notes, au même endroit.
+      <div class="container py-lg-3">
+        <div class="d-flex align-items-center gap-3 mb-3">
+          <img src="/img/logo-mark.svg" alt="" width="52" height="52">
+          <span class="fs-4 fw-bold">Mon<span class="marque-campus">Campus</span></span>
+        </div>
+        <h1 class="display-6 mb-2">Toute la vie des formations, au même endroit</h1>
+        <p class="lead mb-4" style="max-width: 40rem">
+          Étudiants, formateurs, formations, inscriptions et notes : une plateforme simple pour l'école,
+          ses formateurs et ses étudiants.
         </p>
-        <a class="btn btn-primary" id="bouton-espace" href="/connexion">Se connecter</a>
+        <a class="btn btn-primary px-4" id="bouton-espace" href="/connexion">Se connecter</a>
       </div>
     </section>
 
@@ -31,11 +37,11 @@
               <ul class="list-unstyled mb-0 mt-3">
                 <li class="d-flex justify-content-between py-2 border-bottom">
                   <span>API Symfony</span>
-                  <span id="statut-api" class="badge text-bg-secondary">Vérification…</span>
+                  <span id="statut-api" class="badge badge-doux-secondary">Vérification…</span>
                 </li>
                 <li class="d-flex justify-content-between py-2">
                   <span>Base MongoDB</span>
-                  <span id="statut-mongodb" class="badge text-bg-secondary">Vérification…</span>
+                  <span id="statut-mongodb" class="badge badge-doux-secondary">Vérification…</span>
                 </li>
               </ul>
               <p id="statut-message" class="small text-danger mt-3 mb-0" hidden></p>

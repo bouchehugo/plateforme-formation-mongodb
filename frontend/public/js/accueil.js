@@ -10,7 +10,7 @@ const LIBELLES = {
 
 function afficherBadge(id, ok, texteOk, texteErreur) {
   const badge = document.getElementById(id);
-  badge.className = 'badge ' + (ok ? 'text-bg-success' : 'text-bg-danger');
+  badge.className = 'badge ' + (ok ? 'badge-doux-success' : 'badge-doux-danger');
   badge.textContent = ok ? texteOk : texteErreur;
 }
 
