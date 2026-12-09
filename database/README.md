@@ -20,7 +20,7 @@ Le script `init.js` reste disponible si seule la création de collections vides 
 
 ### Initialiser le cluster Atlas depuis CMD
 
-Dans l'invite de commandes Windows, après avoir installé les dépendances, lancer `python database/setup_atlas.py`. Le script demande l'URI `mongodb+srv://…` avec une **saisie masquée**, crée la base `plateforme_formation` puis la vérifie. Il refuse une URI contenant encore `<db_password>`. Ne copiez jamais l'URI avec mot de passe dans GitHub, une capture d'écran ou une conversation.
+Dans l'invite de commandes Windows, après avoir installé les dépendances, lancer `python database/setup_atlas.py`. Coller l'URI `mongodb+srv://…` copiée depuis Atlas, même si elle contient encore `<db_password>` : le script demande alors le mot de passe séparément, avec une **saisie masquée**, puis crée et vérifie `plateforme_formation`. Il encode le mot de passe pour l'URI. Ne copiez jamais l'URI avec mot de passe dans GitHub, une capture d'écran ou une conversation.
 
 ## Voir la base dans MongoDB Compass
 
