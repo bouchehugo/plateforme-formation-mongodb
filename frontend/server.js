@@ -30,6 +30,13 @@ app.use((req, res) => {
   res.status(404).sendFile(path.join(__dirname, 'public/404.html'));
 });
 
-app.listen(PORT, () => {
+app.listen(PORT, (erreur) => {
+  if (erreur) {
+    // Express 5 passe l'erreur ici au lieu de planter : sans ce test, le serveur s'arrêtait sans rien dire.
+    console.error(erreur.code === 'EADDRINUSE'
+      ? `Le port ${PORT} est déjà utilisé : un autre front tourne sûrement dans un autre terminal (Ctrl+C dedans pour l'arrêter).`
+      : `Impossible de démarrer le front : ${erreur.message}`);
+    process.exit(1);
+  }
   console.log(`Front démarré : http://localhost:${PORT}  (API : ${API_URL}, mode démo : ${MODE_DEMO})`);
 });
