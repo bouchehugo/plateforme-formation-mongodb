@@ -2,18 +2,19 @@
 
 namespace App\Controller;
 
-use Symfony\Component\HttpFoundation\JsonResponse;
+use App\Service\EtatPlateforme;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 
-final class HomeController
+final class HomeController extends AbstractController
 {
-    #[Route('/', name: 'api_home', methods: ['GET'])]
-    public function __invoke(): JsonResponse
+    #[Route('/', name: 'accueil', methods: ['GET'])]
+    public function index(EtatPlateforme $etatPlateforme): Response
     {
-        return new JsonResponse([
-            'nom' => 'API Plateforme de formation',
-            'version' => '0.1.0',
-            'endpoints' => ['/api/health'],
+        return $this->render('accueil/index.html.twig', [
+            'etat' => $etatPlateforme->lire(),
+            'libelles' => EtatPlateforme::COLLECTIONS,
         ]);
     }
 }

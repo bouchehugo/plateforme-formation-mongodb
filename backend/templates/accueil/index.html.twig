@@ -1,0 +1,69 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Accueil{% endblock %}
+
+{% block body %}
+    <section class="hero py-5">
+        <div class="container">
+            <h1 class="display-6 fw-semibold">Gérez les formations de l'école</h1>
+            <p class="lead text-body-secondary mb-0">
+                Étudiants, formateurs, formations, inscriptions et notes, au même endroit.
+            </p>
+        </div>
+    </section>
+
+    <section class="container py-4">
+        <div class="row g-4">
+            <div class="col-lg-5">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h2 class="h5 card-title">État de la plateforme</h2>
+                        <ul class="list-unstyled mb-0 mt-3">
+                            <li class="d-flex justify-content-between py-2 border-bottom">
+                                <span>Application Symfony</span>
+                                <span class="badge text-bg-success">En ligne</span>
+                            </li>
+                            <li class="d-flex justify-content-between py-2">
+                                <span>Base MongoDB</span>
+                                {% if etat.mongodb %}
+                                    <span class="badge text-bg-success">Connectée</span>
+                                {% else %}
+                                    <span class="badge text-bg-danger">Erreur</span>
+                                {% endif %}
+                            </li>
+                        </ul>
+                        {% if not etat.mongodb %}
+                            <p class="small text-danger mt-3 mb-0">
+                                Connexion à MongoDB impossible. Le service MongoDB est-il démarré ?
+                            </p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-7">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h2 class="h5 card-title">
+                            Contenu de la base <span class="text-body-secondary fw-normal">({{ etat.database }})</span>
+                        </h2>
+                        {% if etat.mongodb %}
+                            <div class="row row-cols-2 row-cols-sm-3 g-3 mt-1">
+                                {% for nom, total in etat.collections %}
+                                    <div class="col">
+                                        <div class="compteur">
+                                            <div class="valeur">{{ total|number_format(0, ',', ' ') }}</div>
+                                            <div class="libelle">{{ libelles[nom] }}</div>
+                                        </div>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <p class="text-body-secondary mt-3 mb-0">Indisponible tant que MongoDB ne répond pas.</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+{% endblock %}

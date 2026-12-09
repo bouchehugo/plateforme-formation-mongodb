@@ -5,5 +5,8 @@
 Thumbs.db
 .DS_Store
 
+# Dépendances Node, si quelqu'un en installe un jour
+node_modules/
+
 # Fichiers temporaires Word / Office
 ~$*

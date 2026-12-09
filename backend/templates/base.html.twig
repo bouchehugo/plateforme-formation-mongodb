@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Accueil{% endblock %} · Plateforme de formation</title>
+    {% block stylesheets %}{% endblock %}
+    {% block javascripts %}
+        {% block importmap %}{{ importmap('app') }}{% endblock %}
+    {% endblock %}
+</head>
+<body class="d-flex flex-column min-vh-100">
+
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand fw-semibold" href="{{ path('accueil') }}">Plateforme de formation</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu"
+                    aria-controls="menu" aria-expanded="false" aria-label="Ouvrir le menu">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="menu">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link {{ app.request.attributes.get('_route') == 'accueil' ? 'active' }}" href="{{ path('accueil') }}">Accueil</a>
+                    </li>
+                    {# Les liens Formations, Étudiants, Tableau de bord... seront ajoutés avec leurs pages, selon le rôle. #}
+                </ul>
+                {# Le bouton de connexion pointera vers la route de login quand l'authentification existera. #}
+                <a class="btn btn-light btn-sm" href="#">Se connecter</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="flex-grow-1">
+        {# Messages de confirmation et d'erreur : $this->addFlash('success', '...') dans un contrôleur. #}
+        {% for type, messages in app.flashes %}
+            <div class="container mt-3">
+                {% for message in messages %}
+                    <div class="alert alert-{{ type == 'error' ? 'danger' : type }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endfor %}
+
+        {% block body %}{% endblock %}
+    </main>
+
+    <footer class="border-top py-3 small text-body-secondary">
+        <div class="container">Projet Master 1 · Base de données NoSQL MongoDB</div>
+    </footer>
+</body>
+</html>

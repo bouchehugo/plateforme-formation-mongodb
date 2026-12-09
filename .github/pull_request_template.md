@@ -8,7 +8,7 @@
 
 ## Vérifications
 
-- [ ] Testé en local (API + front + MongoDB)
-- [ ] Pas de `vendor/`, `node_modules/` ni de fichier `.env.local` dans les changements
-- [ ] Les données affichées passent par `textContent` ou `echapperHtml()` (front)
-- [ ] Les entrées utilisateur sont validées (back)
+- [ ] Testé en local (Symfony + MongoDB)
+- [ ] Pas de `vendor/`, `var/`, `assets/vendor/` ni de fichier `.env.local` dans les changements
+- [ ] Les données affichées passent par `{{ }}` dans Twig, sans `|raw` sur des données utilisateur
+- [ ] Les entrées utilisateur sont validées côté serveur

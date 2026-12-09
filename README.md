@@ -10,42 +10,42 @@ de bord et des statistiques. Base de données imposée : **MongoDB**.
 |---|---|---|
 | Étudiant 1 · Base de données et backend | Valentin | Modélisation MongoDB, collections, peuplement, CRUD, agrégations, index et performances |
 | Étudiant 2 · Développement de l'application | Ben | Architecture, backend, authentification, rôles, règles de gestion, sécurité |
-| Étudiant 3 · Interface et statistiques | Hugo | Pages HTML/CSS, tableau de bord, graphiques, tests fonctionnels, documentation |
+| Étudiant 3 · Interface et statistiques | Hugo | Pages Twig/CSS, tableau de bord, graphiques, tests fonctionnels, documentation |
 
 Chacun doit pouvoir expliquer tout le projet à la soutenance : lisez le code des autres.
 
 ## Architecture
 
 ```
-Navigateur ──> frontend/ (Node.js + Express, port 3000)
-                  │  pages HTML/CSS/JS, Bootstrap, Chart.js
-                  │  appels fetch() en JSON
-                  ▼
-               backend/ (API REST Symfony 7.4, port 8000)
+Navigateur ──> backend/ (Symfony 7.4, port 8000)
+                  │  contrôleurs → templates Twig (Bootstrap, Chart.js)
+                  │  services métier → repositories
                   │  bibliothèque officielle mongodb/mongodb
                   ▼
                MongoDB (port 27017, base plateforme_formation)
 ```
 
-- **Back** : Symfony ne renvoie que du JSON. Les requêtes MongoDB (`find`, `insertOne`,
-  `updateMany`, `aggregate`...) sont écrites directement dans les classes de `backend/src/Repository/`,
-  sans ODM, pour pouvoir les montrer et les expliquer au jury.
-- **Front** : Node.js sert les pages de `frontend/public/`. Le JavaScript de chaque page appelle l'API.
+- **Application** : Symfony génère les pages avec Twig. Un seul serveur à lancer.
+- **Requêtes MongoDB** : `find`, `insertOne`, `updateMany`, `aggregate`... sont écrites directement
+  dans les classes de `backend/src/Repository/`, sans ODM, pour pouvoir les montrer et les expliquer au jury.
+- **CSS / JS** : Bootstrap et Chart.js sont gérés par l'AssetMapper de Symfony (fichier `importmap.php`).
+  Pas besoin de Node.js.
 - **Base** : scripts `mongosh` dans `database/`.
 
 ## Structure du dépôt
 
 ```
-backend/            API Symfony
-  src/Controller/   routes de l'API (/api/...)
-  src/Repository/   requêtes MongoDB, une classe par collection
-  config/           configuration (services.yaml déclare la connexion MongoDB)
-  .env              variables par défaut (MONGODB_URL, MONGODB_DB)
-frontend/           site Node.js
-  server.js         serveur Express
-  public/           pages HTML, css/, js/
-database/           scripts mongosh : init, index, données de test, requêtes de démo
-docs/               cahier des charges, diagrammes, modèle de données, rapport, soutenance
+backend/              application Symfony
+  src/Controller/     contrôleurs : une route = une page (ou /api/... pour du JSON)
+  src/Repository/     requêtes MongoDB, une classe par collection
+  src/Service/        logique métier (règles de gestion, statistiques...)
+  templates/          pages Twig (base.html.twig = menu + mise en page commune)
+  assets/             app.js et styles/app.css, chargés sur toutes les pages
+  importmap.php       bibliothèques JS/CSS (Bootstrap, Chart.js)
+  config/             configuration (services.yaml déclare la connexion MongoDB)
+  .env                variables par défaut (MONGODB_URL, MONGODB_DB)
+database/             scripts mongosh : init, index, données de test, requêtes de démo
+docs/                 cahier des charges, diagrammes, modèle de données, rapport, soutenance
 ```
 
 ## Installation (Windows)
@@ -59,7 +59,6 @@ docs/               cahier des charges, diagrammes, modèle de données, rapport
 | Extension PHP mongodb | 2.x | `php -m` doit lister `mongodb` |
 | Composer | 2.x | `composer --version` |
 | Symfony CLI (conseillé) | 5.x | `symfony version` |
-| Node.js | 22.9 ou plus | `node -v` |
 | MongoDB Community Server | 8 ou plus | service Windows « MongoDB » démarré |
 | mongosh | 2.x | `mongosh --version` |
 
@@ -100,9 +99,7 @@ cd plateforme-formation-mongodb
 cd backend; composer install; cd ..
 ```
 
-```powershell
-cd frontend; npm install; cd ..
-```
+`composer install` télécharge aussi Bootstrap et Chart.js (commande `importmap:install` lancée automatiquement).
 
 ```powershell
 mongosh database/init.js
@@ -110,35 +107,24 @@ mongosh database/init.js
 
 ### 4. Lancer l'application
 
-Deux terminaux, un par serveur.
-
-API Symfony (terminal 1) :
-
 ```powershell
 cd backend; symfony server:start --port=8000 --no-tls
 ```
 
 Sans la CLI Symfony : `cd backend; php -S 127.0.0.1:8000 -t public`.
 
-Front Node.js (terminal 2) :
-
-```powershell
-cd frontend; npm run dev
-```
-
-Ouvrir <http://localhost:3000>. La page d'accueil doit afficher **API Symfony : En ligne** et
+Ouvrir <http://127.0.0.1:8000>. La page d'accueil doit afficher **Application Symfony : En ligne** et
 **Base MongoDB : Connectée**, avec le nombre de documents de chaque collection.
 
-Vérifier l'API seule : <http://127.0.0.1:8000/api/health>.
+État de la base en JSON : <http://127.0.0.1:8000/api/health>.
+
+Laisser ce terminal ouvert pendant qu'on travaille : chaque modification de code (PHP, Twig, CSS, JS)
+est prise en compte au prochain rafraîchissement de la page (F5). Ctrl+C pour arrêter le serveur.
 
 ### Réglages locaux
 
-Pour changer une valeur sur votre PC sans la commiter :
-
-- back : créer `backend/.env.local` (ex. `MONGODB_URL=mongodb://127.0.0.1:27018`) ;
-- front : copier `frontend/.env.example` en `frontend/.env`.
-
-Ces deux fichiers sont ignorés par Git.
+Pour changer une valeur sur votre PC sans la commiter, créer `backend/.env.local`
+(ex. `MONGODB_URL=mongodb://127.0.0.1:27018`). Ce fichier est ignoré par Git.
 
 ## Travailler avec Git
 
@@ -149,24 +135,14 @@ Le sujet note la régularité des commits, la participation des trois membres, l
 - `main` : version stable, celle qu'on rend. On n'y pousse jamais directement.
 - `develop` : intégration. Toutes les fonctionnalités y sont fusionnées.
 - `feature/<sujet>` : une branche par fonctionnalité, créée depuis `develop`.
-  Exemples : `feature/modele-donnees`, `feature/seed`, `feature/auth-jwt`, `feature/crud-etudiants`, `feature/dashboard`.
+  Exemples : `feature/modele-donnees`, `feature/seed`, `feature/auth`, `feature/crud-etudiants`, `feature/dashboard`.
 - `docs/<sujet>` : pour la documentation (cahier des charges, diagrammes).
 
 **Branches déjà créées**
 
-| Branche | Pour | Qui |
-|---|---|---|
-| `docs/cahier-des-charges` | Le cahier des charges, le diagramme des cas d'utilisation et les premiers diagrammes du modèle de données. Les fichiers vont dans `docs/` (voir `docs/README.md`). Une fois terminé, ouvrir une Pull Request vers `develop`. | Val et Ben |
-
-Pour la récupérer :
-
-```powershell
-git fetch
-```
-
-```powershell
-git switch docs/cahier-des-charges
-```
+| Branche | Pour | Qui | État |
+|---|---|---|---|
+| `docs/cahier-des-charges` | Le cahier des charges et les diagrammes (fichiers dans `docs/`, voir `docs/README.md`) | Val et Ben | Fusionnée dans `develop` (PR #1) |
 
 **Cycle d'une fonctionnalité**
 
@@ -204,7 +180,7 @@ Types : `feat` (fonctionnalité), `fix` (correction), `docs`, `style` (CSS, mise
 
 **Règles**
 
-- Pas de commit de `vendor/`, `node_modules/`, `.env.local`, `frontend/.env` (déjà ignorés).
+- Pas de commit de `vendor/`, `var/`, `assets/vendor/`, `.env.local` (déjà ignorés).
 - `git pull` sur `develop` avant de créer une branche, pour partir du code à jour.
 - Une PR = un sujet. Mieux vaut plusieurs petites PR qu'une énorme à la fin.
 
@@ -213,11 +189,14 @@ Types : `feat` (fonctionnalité), `fix` (correction), `docs`, `style` (CSS, mise
 | Pour... | Fichiers |
 |---|---|
 | Une collection MongoDB (requêtes, agrégations) | `backend/src/Repository/XxxRepository.php`, qui hérite de `AbstractMongoRepository` |
-| Une route de l'API | `backend/src/Controller/XxxController.php` (préfixe `/api/`) |
+| Une règle de gestion, un calcul de statistiques | `backend/src/Service/` |
+| Une page (route + données) | `backend/src/Controller/XxxController.php` |
+| Le HTML d'une page | `backend/templates/xxx/index.html.twig`, qui fait `{% extends 'base.html.twig' %}` |
+| Le menu, la mise en page commune, les messages flash | `backend/templates/base.html.twig` |
 | Authentification, rôles, accès | `backend/config/packages/security.yaml`, `backend/src/Security/` |
 | Index, données de test, requêtes de démo | `database/` |
-| Une page du site | `frontend/public/xxx.html` + `frontend/public/js/xxx.js` |
-| Les styles communs | `frontend/public/css/style.css` |
+| Les styles communs | `backend/assets/styles/app.css` |
+| Un graphique | Chart.js : `import { Chart } from 'chart.js/auto'` dans un fichier de `backend/assets/` |
 
 Exemple minimal de repository :
 
@@ -236,8 +215,21 @@ final class FormationRepository extends AbstractMongoRepository
 }
 ```
 
-Côté front, appeler l'API avec `apiFetch('/api/...')` (dans `public/js/api.js`) et afficher les
-données avec `textContent` ou `echapperHtml()`, jamais en collant du texte brut dans `innerHTML`.
+Exemple minimal de page :
+
+```php
+#[Route('/formations', name: 'formations')]
+public function index(FormationRepository $formations): Response
+{
+    return $this->render('formations/index.html.twig', [
+        'formations' => $formations->findByCategorie('informatique'),
+    ]);
+}
+```
+
+Dans Twig, `{{ formation.titre }}` échappe automatiquement le HTML : c'est l'équivalent de
+`htmlspecialchars()` demandé par le sujet. Ne jamais utiliser le filtre `|raw` sur des données
+saisies par un utilisateur.
 
 ## Comptes de démonstration
 
@@ -247,7 +239,8 @@ données avec `textContent` ou `echapperHtml()`, jamais en collant du texte brut
 
 | Symptôme | Cause probable |
 |---|---|
-| Accueil : « Impossible de joindre l'API » | Le serveur Symfony n'est pas lancé sur le port 8000 |
+| La page ne s'ouvre pas | Le serveur Symfony n'est pas lancé : voir l'étape 4 |
+| `unable to listen on port 8000` | Un serveur Symfony tourne déjà : utiliser celui-là, ou Ctrl+C dans son terminal |
 | Accueil : « Base MongoDB : Erreur » | Le service MongoDB est arrêté : `services.msc` > MongoDB > Démarrer |
 | `Class "MongoDB\Client" not found` ou `ext-mongodb` manquant | Extension PHP mongodb absente : voir l'étape 1 |
 | `mongosh` introuvable | Rouvrir le terminal après l'installation (le PATH est mis à jour) |
