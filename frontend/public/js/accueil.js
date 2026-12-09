@@ -30,9 +30,13 @@ function afficherCompteurs(collections) {
 
 async function chargerEtat() {
   const message = document.getElementById('statut-message');
+  const API_URL = window.APP_CONFIG.apiUrl;
 
   try {
-    const { status, data } = await apiFetch('/api/health');
+    // Appel direct (sans le mode démo de js/api.js) : cette page doit montrer l'état réel de l'API.
+    const reponse = await fetch(`${API_URL}/api/health`, { headers: { Accept: 'application/json' } });
+    const status = reponse.status;
+    const data = await reponse.json().catch(() => null);
     afficherBadge('statut-api', true, 'En ligne', 'Hors ligne');
     afficherBadge('statut-mongodb', data?.mongodb === 'ok', 'Connectée', 'Erreur');
 

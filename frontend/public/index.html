@@ -9,30 +9,16 @@
 </head>
 <body class="d-flex flex-column min-vh-100">
 
-  <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
-    <div class="container">
-      <a class="navbar-brand fw-semibold" href="/">Plateforme de formation</a>
-      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu"
-              aria-controls="menu" aria-expanded="false" aria-label="Ouvrir le menu">
-        <span class="navbar-toggler-icon"></span>
-      </button>
-      <div class="collapse navbar-collapse" id="menu">
-        <ul class="navbar-nav me-auto">
-          <li class="nav-item"><a class="nav-link active" aria-current="page" href="/">Accueil</a></li>
-          <!-- Les liens Formations, Étudiants, Tableau de bord... seront ajoutés avec leurs pages. -->
-        </ul>
-        <a class="btn btn-light btn-sm" href="/connexion">Se connecter</a>
-      </div>
-    </div>
-  </nav>
+  <header id="entete"></header>
 
-  <main class="flex-grow-1">
+  <main id="contenu" class="flex-grow-1">
     <section class="hero py-5">
       <div class="container">
         <h1 class="display-6 fw-semibold">Gérez les formations de l'école</h1>
-        <p class="lead text-body-secondary mb-0">
+        <p class="lead text-body-secondary">
           Étudiants, formateurs, formations, inscriptions et notes, au même endroit.
         </p>
+        <a class="btn btn-primary" id="bouton-espace" href="/connexion">Se connecter</a>
       </div>
     </section>
 
@@ -71,13 +57,21 @@
     </section>
   </main>
 
-  <footer class="border-top py-3 small text-body-secondary">
-    <div class="container">Projet Master 1 · Base de données NoSQL MongoDB</div>
-  </footer>
+  <footer id="pied"></footer>
 
   <script src="/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
   <script src="/config.js"></script>
-  <script src="/js/api.js"></script>
   <script src="/js/accueil.js"></script>
+  <script type="module">
+    import { initPagePublique } from '/js/layout.js';
+    import { lireJeton, lireUtilisateur, roleDe, pageAccueilDuRole } from '/js/session.js';
+
+    initPagePublique();
+    if (lireJeton() && lireUtilisateur()) {
+      const bouton = document.getElementById('bouton-espace');
+      bouton.href = pageAccueilDuRole(roleDe(lireUtilisateur()));
+      bouton.textContent = 'Aller à mon espace';
+    }
+  </script>
 </body>
 </html>

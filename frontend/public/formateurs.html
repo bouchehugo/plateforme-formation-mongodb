@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Formateurs · Plateforme de formation</title>
+  <link rel="stylesheet" href="/vendor/bootstrap/css/bootstrap.min.css">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="d-flex flex-column min-vh-100">
+
+  <header id="entete"></header>
+
+  <main id="contenu" class="flex-grow-1 py-4">
+    <div class="container">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <h1 class="h3 mb-0">Formateurs</h1>
+        <button type="button" class="btn btn-primary" id="bouton-ajouter">Ajouter un formateur</button>
+      </div>
+
+      <form id="filtres" class="row g-2 align-items-end mb-3" role="search">
+        <div class="col-md-6">
+          <label for="q" class="form-label small">Rechercher</label>
+          <input type="search" class="form-control" id="q" name="q" placeholder="Nom, prénom, email ou spécialité" maxlength="100">
+        </div>
+        <div class="col-6 col-md-3">
+          <label for="filtre-statut" class="form-label small">Statut</label>
+          <select class="form-select" id="filtre-statut" name="statut">
+            <option value="">Tous</option><option value="actif">Actif</option><option value="inactif">Inactif</option>
+          </select>
+        </div>
+        <div class="col-6 col-md-3 d-flex gap-2 align-items-center">
+          <button type="reset" class="btn btn-outline-secondary">Effacer</button>
+          <span id="compteur" class="small text-body-secondary ms-auto" aria-live="polite"></span>
+        </div>
+      </form>
+
+      <div class="table-responsive">
+        <table class="table table-hover align-middle">
+          <thead>
+            <tr>
+              <th scope="col" data-tri="nom">Nom</th>
+              <th scope="col" data-tri="prenom">Prénom</th>
+              <th scope="col" data-tri="email">Email</th>
+              <th scope="col" data-tri="specialite">Spécialité</th>
+              <th scope="col" class="nombre" data-tri="nbFormations">Formations</th>
+              <th scope="col">Statut</th>
+              <th scope="col" class="text-end">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="lignes"></tbody>
+        </table>
+      </div>
+      <div id="pagination" class="d-flex justify-content-center"></div>
+    </div>
+  </main>
+
+  <div class="modal fade" id="modale-formateur" tabindex="-1" aria-labelledby="titre-modale" aria-hidden="true">
+    <div class="modal-dialog">
+      <form class="modal-content" novalidate>
+        <div class="modal-header">
+          <h2 class="modal-title h5" id="titre-modale" data-titre>Formateur</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+        </div>
+        <div class="modal-body">
+          <div class="row g-3">
+            <div class="col-sm-6">
+              <label for="nom" class="form-label">Nom</label>
+              <input class="form-control" id="nom" name="nom" required maxlength="80">
+            </div>
+            <div class="col-sm-6">
+              <label for="prenom" class="form-label">Prénom</label>
+              <input class="form-control" id="prenom" name="prenom" required maxlength="80">
+            </div>
+            <div class="col-12">
+              <label for="email" class="form-label">Email</label>
+              <input type="email" class="form-control" id="email" name="email" required maxlength="150">
+            </div>
+            <div class="col-sm-7">
+              <label for="specialite" class="form-label">Spécialité</label>
+              <input class="form-control" id="specialite" name="specialite" required maxlength="100" list="specialites">
+              <datalist id="specialites">
+                <option>Développement web</option><option>Bases de données</option>
+                <option>Cybersécurité</option><option>Gestion de projet</option>
+              </datalist>
+            </div>
+            <div class="col-sm-5">
+              <label for="statut" class="form-label">Statut</label>
+              <select class="form-select" id="statut" name="statut" required>
+                <option value="actif">Actif</option><option value="inactif">Inactif</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Annuler</button>
+          <button type="submit" class="btn btn-primary">Enregistrer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal fade" id="modale-formations" tabindex="-1" aria-labelledby="titre-formations" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title h5" id="titre-formations">Formations</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+        </div>
+        <div class="modal-body" id="contenu-formations"></div>
+      </div>
+    </div>
+  </div>
+
+  <footer id="pied"></footer>
+
+  <script src="/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+  <script src="/config.js"></script>
+  <script type="module" src="/js/pages/formateurs.js"></script>
+</body>
+</html>
