@@ -216,7 +216,8 @@ Types : `feat` (fonctionnalité), `fix` (correction), `docs`, `style` (CSS, mise
 | Une route de l'API | `backend/src/Controller/XxxController.php` (préfixe `/api/`) |
 | Authentification, rôles, accès | `backend/config/packages/security.yaml`, `backend/src/Security/` |
 | Index, données de test, requêtes de démo | `database/` |
-| Une page du site | `frontend/public/xxx.html` + `frontend/public/js/xxx.js` |
+| Une page du site | `frontend/public/xxx.html` + `frontend/public/js/pages/xxx.js` (voir [`frontend/README.md`](frontend/README.md)) |
+| Les routes attendues par le front | [`docs/api-contrat.md`](docs/api-contrat.md) |
 | Les styles communs | `frontend/public/css/style.css` |
 
 Exemple minimal de repository :
@@ -236,8 +237,8 @@ final class FormationRepository extends AbstractMongoRepository
 }
 ```
 
-Côté front, appeler l'API avec `apiFetch('/api/...')` (dans `public/js/api.js`) et afficher les
-données avec `textContent` ou `echapperHtml()`, jamais en collant du texte brut dans `innerHTML`.
+Côté front, appeler l'API avec `api('GET', '/api/...')` (dans `public/js/api.js`) et afficher les
+données avec `textContent` ou le gabarit `` html`...` `` de `public/js/ui.js`, qui échappe tout, jamais en collant du texte brut dans `innerHTML`.
 
 ## Comptes de démonstration
 
