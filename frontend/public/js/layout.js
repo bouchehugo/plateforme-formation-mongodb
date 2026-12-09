@@ -37,7 +37,7 @@ function afficherEntete(utilisateur) {
   const droite = utilisateur
     ? html`
       <span class="navbar-text small text-nowrap me-xl-2">${nom} <span class="badge text-bg-light text-primary ms-1">${LIBELLES_ROLES[role] ?? ''}</span></span>
-      <button type="button" class="btn btn-light btn-sm" id="bouton-deconnexion">Se déconnecter</button>`
+      <button type="button" class="btn btn-light btn-sm text-nowrap" id="bouton-deconnexion">Se déconnecter</button>`
     : html`<a class="btn btn-light btn-sm" href="/connexion">Se connecter</a>`;
 
   const entete = document.getElementById('entete');

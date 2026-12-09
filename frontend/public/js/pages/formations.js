@@ -152,7 +152,7 @@ async function chargerInscrits() {
     const actives = items.filter((i) => i.statut === 'active').length;
     contenu.innerHTML = items.length
       ? html`
-        <p class="small text-body-secondary">${actives} inscription${actives > 1 ? 's' : ''} active${actives > 1 ? 's' : ''} sur ${formationInscrits.capaciteMax} places.</p>
+        <p class="small text-body-secondary">${actives} inscription${actives > 1 ? 's' : ''} active${actives > 1 ? 's' : ''} sur ${formationInscrits.capaciteMax} place${formationInscrits.capaciteMax > 1 ? 's' : ''}.</p>
         <div class="table-responsive"><table class="table table-sm align-middle">
           <thead><tr><th scope="col">Étudiant</th><th scope="col">Niveau</th><th scope="col">Inscrit le</th><th scope="col">Statut</th><th scope="col" class="nombre">Note</th><th scope="col"></th></tr></thead>
           <tbody>${brut(items.map((i) => html`
