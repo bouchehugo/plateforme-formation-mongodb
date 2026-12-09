@@ -8,6 +8,8 @@ import os
 import sys
 from urllib.parse import quote
 
+from pymongo.errors import OperationFailure
+
 
 def prepare_uri(uri: str) -> str:
     uri = uri.strip()
@@ -22,7 +24,7 @@ def prepare_uri(uri: str) -> str:
         uri = uri.replace("<db_username>", quote(username, safe=""))
     for placeholder in ("<db_password>", "<password>"):
         if placeholder in uri:
-            password = getpass.getpass("Nouveau mot de passe Atlas (saisie masquée) : ")
+            password = getpass.getpass("Nouveau mot de passe Atlas (saisie masquée) : ").strip()
             if not password:
                 raise ValueError("Le mot de passe Atlas est vide.")
             uri = uri.replace(placeholder, quote(password, safe=""))
@@ -44,7 +46,13 @@ def main() -> None:
     os.environ["MONGODB_DB"] = "plateforme_formation"
 
     from create_database import main as create_database
-    create_database()
+    try:
+        create_database()
+    except OperationFailure as exc:
+        if exc.code == 8000:
+            print("Atlas a répondu, mais l'authentification a échoué. Vérifiez dans Database Users le nom d'utilisateur indiqué par l'URI et le nouveau mot de passe, puis relancez le script.", file=sys.stderr)
+            raise SystemExit(2) from None
+        raise
     import verify_database  # Effectue les contrôles en lecture seule.
 
 
