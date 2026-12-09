@@ -2,6 +2,7 @@
 
 namespace App\Security;
 
+use MongoDB\BSON\ObjectId;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
 
@@ -59,6 +60,17 @@ final class Utilisateur implements UserInterface, PasswordAuthenticatedUserInter
     public function getProfilId(): ?string
     {
         return $this->profilId;
+    }
+
+    /** Même chose, en ObjectId, pour comparer avec les références stockées en base (etudiantId, formateurId...). */
+    public function getProfilObjectId(): ?ObjectId
+    {
+        return $this->profilId !== null ? new ObjectId($this->profilId) : null;
+    }
+
+    public function estAdmin(): bool
+    {
+        return in_array('ROLE_ADMIN', $this->roles, true);
     }
 
     public function getUserIdentifier(): string
