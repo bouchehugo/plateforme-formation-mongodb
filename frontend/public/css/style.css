@@ -1,0 +1,23 @@
+/* Styles communs à toutes les pages. Bootstrap fait l'essentiel, on ne surcharge que le nécessaire. */
+
+.hero {
+  background: var(--bs-tertiary-bg);
+  border-bottom: 1px solid var(--bs-border-color);
+}
+
+.compteur {
+  border: 1px solid var(--bs-border-color);
+  border-radius: var(--bs-border-radius);
+  padding: 0.75rem 1rem;
+}
+
+.compteur .valeur {
+  font-size: 1.5rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.compteur .libelle {
+  font-size: 0.875rem;
+  color: var(--bs-secondary-color);
+}

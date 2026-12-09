@@ -1,0 +1,8 @@
+# Fins de ligne normalisées dans le dépôt, quel que soit l'OS de chacun.
+* text=auto
+
+*.png binary
+*.jpg binary
+*.pdf binary
+*.docx binary
+*.pptx binary

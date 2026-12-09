@@ -1,0 +1,27 @@
+# yaml-language-server: $schema=../vendor/symfony/dependency-injection/Loader/schema/services.schema.json
+
+parameters:
+    mongodb.url: '%env(MONGODB_URL)%'
+    mongodb.db: '%env(MONGODB_DB)%'
+
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    App\:
+        resource: '../src/'
+
+    # Client MongoDB partagé par toute l'application (une seule connexion).
+    MongoDB\Client:
+        arguments:
+            - '%mongodb.url%'
+            # Si MongoDB ne répond pas, on abandonne après 3 s au lieu de 30 s par défaut.
+            - { serverSelectionTimeoutMS: 3000 }
+
+    # Base de données du projet, injectable directement dans les classes :
+    #   public function __construct(private MongoDB\Database $db) {}
+    MongoDB\Database:
+        factory: ['@MongoDB\Client', 'selectDatabase']
+        arguments:
+            - '%mongodb.db%'

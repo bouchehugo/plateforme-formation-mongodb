@@ -1,0 +1,9 @@
+# Éditeurs et système
+.idea/
+.vscode/
+*.swp
+Thumbs.db
+.DS_Store
+
+# Fichiers temporaires Word / Office
+~$*
