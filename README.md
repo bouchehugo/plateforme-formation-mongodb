@@ -1,6 +1,8 @@
-# Plateforme de formation · Projet Master 1 MongoDB
+# MonCampus · Projet Master 1 MongoDB
 
-Application web pour une école : gestion des étudiants, des formateurs, des formations, des
+<img src="frontend/public/img/logo-moncampus.svg" alt="MonCampus" height="48">
+
+**MonCampus** est une application web pour une école : gestion des étudiants, des formateurs, des formations, des
 inscriptions et des notes, avec trois profils (administrateur, formateur, étudiant), un tableau
 de bord et des statistiques. Base de données imposée : **MongoDB**.
 

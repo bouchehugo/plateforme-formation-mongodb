@@ -4,6 +4,9 @@ import { initPage } from '../layout.js';
 import { html, brut, formatPrix, formatNombre, formatNote, afficherErreur } from '../ui.js';
 
 await initPage({ roles: ['admin'] });
+// Attendre la police de la charte : Chart.js mesure les libellés au moment du dessin,
+// sinon ils sont calculés avec la police de secours puis coupés.
+await document.fonts.ready;
 
 const couleur = getComputedStyle(document.documentElement).getPropertyValue('--graphique-1').trim();
 const encre = getComputedStyle(document.body).getPropertyValue('--bs-secondary-color').trim();

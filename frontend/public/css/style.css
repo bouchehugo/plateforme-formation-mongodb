@@ -1,33 +1,252 @@
-/* Styles communs à toutes les pages. Bootstrap fait l'essentiel, on ne surcharge que le nécessaire. */
+/*
+ * Charte graphique MonCampus.
+ * Tons pâles et calmes (bleu, vert, rouge adoucis), fond clair, police Plus Jakarta Sans.
+ * On remplace les couleurs de Bootstrap par celles de la charte : les composants (boutons, badges,
+ * alertes, pagination...) les reprennent automatiquement. Contraste texte ≥ 4.5:1 partout.
+ */
+
+@import url('/vendor/police/400.css');
+@import url('/vendor/police/500.css');
+@import url('/vendor/police/600.css');
+@import url('/vendor/police/700.css');
 
 :root {
-  /* Couleur des graphiques (une seule teinte : ce sont des grandeurs, pas des catégories à distinguer). */
-  --graphique-1: #257de0;
+  /* ---- Palette MonCampus ---- */
+  --mc-bleu: #3f6fa8;          /* couleur principale (boutons, liens) */
+  --mc-bleu-fonce: #2f5689;    /* survol */
+  --mc-bleu-pale: #e7eef7;     /* fonds légers, éléments actifs */
+  --mc-bleu-texte: #2c4f7c;    /* texte sur fond bleu pâle */
+  --mc-vert: #3b7d5c;
+  --mc-vert-pale: #e4f2ea;
+  --mc-vert-texte: #2d6248;
+  --mc-rouge: #b4504f;
+  --mc-rouge-pale: #f9e8e7;
+  --mc-rouge-texte: #923d3c;
+  --mc-ambre-pale: #fbf1dc;
+  --mc-ambre-texte: #7d5a14;
+  --mc-fond: #f5f7fa;
+  --mc-bordure: #e1e6ed;
+  --mc-texte: #1f2a3d;
+  --mc-texte-doux: #5b6779;
+
+  /* Graphiques : une seule teinte (ce sont des quantités, pas des catégories à distinguer). */
+  --graphique-1: #5a87be;
+
+  /* ---- Bootstrap repris avec la palette ---- */
+  --bs-font-sans-serif: 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, Roboto, Arial, sans-serif;
+  --bs-body-font-size: 0.95rem;
+  --bs-body-color: var(--mc-texte);
+  --bs-body-bg: var(--mc-fond);
+  --bs-secondary-color: var(--mc-texte-doux);
+  --bs-tertiary-bg: #eef2f7;
+  --bs-border-color: var(--mc-bordure);
+  --bs-border-radius: 0.625rem;
+  --bs-border-radius-sm: 0.45rem;
+  --bs-border-radius-lg: 0.85rem;
+
+  --bs-primary: var(--mc-bleu);
+  --bs-primary-rgb: 63, 111, 168;
+  --bs-primary-bg-subtle: var(--mc-bleu-pale);
+  --bs-primary-border-subtle: #c9d8ec;
+  --bs-primary-text-emphasis: var(--mc-bleu-texte);
+  --bs-success: var(--mc-vert);
+  --bs-success-rgb: 59, 125, 92;
+  --bs-success-bg-subtle: var(--mc-vert-pale);
+  --bs-success-border-subtle: #c5e2d2;
+  --bs-success-text-emphasis: var(--mc-vert-texte);
+  --bs-danger: var(--mc-rouge);
+  --bs-danger-rgb: 180, 80, 79;
+  --bs-danger-bg-subtle: var(--mc-rouge-pale);
+  --bs-danger-border-subtle: #efcac9;
+  --bs-danger-text-emphasis: var(--mc-rouge-texte);
+  --bs-warning-bg-subtle: var(--mc-ambre-pale);
+  --bs-warning-border-subtle: #f1dfb3;
+  --bs-warning-text-emphasis: var(--mc-ambre-texte);
+  --bs-secondary-bg-subtle: #eef1f5;
+  --bs-secondary-border-subtle: #dde3ea;
+  --bs-secondary-text-emphasis: #4a5566;
+
+  --bs-link-color: var(--mc-bleu);
+  --bs-link-color-rgb: 63, 111, 168;
+  --bs-link-hover-color: var(--mc-bleu-fonce);
+  --bs-link-hover-color-rgb: 47, 86, 137;
+  --bs-focus-ring-color: rgba(63, 111, 168, 0.3);
 }
 
-.hero {
+body {
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, .h1, h2, .h2, h3, .h3 {
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+/* ---- En-tête ---- */
+.entete {
+  background: #fff;
+  border-bottom: 1px solid var(--mc-bordure);
+}
+
+.entete .navbar-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-weight: 700;
+  font-size: 1.2rem;
+  letter-spacing: -0.02em;
+  color: var(--mc-texte);
+}
+
+.entete .navbar-brand img {
+  width: 34px;
+  height: 34px;
+}
+
+.marque-campus {
+  color: var(--mc-bleu);
+}
+
+.entete .nav-link {
+  color: var(--mc-texte-doux);
+  font-weight: 500;
+  border-radius: var(--bs-border-radius-sm);
+  padding-inline: 0.75rem !important;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.entete .nav-link:hover {
+  color: var(--mc-texte);
   background: var(--bs-tertiary-bg);
-  border-bottom: 1px solid var(--bs-border-color);
 }
 
-.compteur {
-  border: 1px solid var(--bs-border-color);
-  border-radius: var(--bs-border-radius);
-  padding: 0.75rem 1rem;
+.entete .nav-link.active {
+  color: var(--mc-bleu-texte);
+  background: var(--mc-bleu-pale);
 }
 
-.compteur .valeur {
-  font-size: 1.5rem;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-
-.compteur .libelle {
+.utilisateur-connecte {
+  color: var(--mc-texte-doux);
   font-size: 0.875rem;
-  color: var(--bs-secondary-color);
 }
 
-/* Tableaux de liste */
+/* ---- Boutons ---- */
+.btn {
+  font-weight: 500;
+  --bs-btn-focus-box-shadow: 0 0 0 0.2rem rgba(63, 111, 168, 0.3);
+}
+
+.btn-primary {
+  --bs-btn-bg: var(--mc-bleu);
+  --bs-btn-border-color: var(--mc-bleu);
+  --bs-btn-hover-bg: var(--mc-bleu-fonce);
+  --bs-btn-hover-border-color: var(--mc-bleu-fonce);
+  --bs-btn-active-bg: var(--mc-bleu-fonce);
+  --bs-btn-active-border-color: var(--mc-bleu-fonce);
+  --bs-btn-disabled-bg: var(--mc-bleu);
+  --bs-btn-disabled-border-color: var(--mc-bleu);
+}
+
+.btn-outline-primary {
+  --bs-btn-color: var(--mc-bleu-texte);
+  --bs-btn-border-color: #c9d8ec;
+  --bs-btn-hover-color: var(--mc-bleu-texte);
+  --bs-btn-hover-bg: var(--mc-bleu-pale);
+  --bs-btn-hover-border-color: #b5cae5;
+  --bs-btn-active-color: var(--mc-bleu-texte);
+  --bs-btn-active-bg: #d9e5f3;
+  --bs-btn-active-border-color: #b5cae5;
+}
+
+.btn-outline-danger {
+  --bs-btn-color: var(--mc-rouge-texte);
+  --bs-btn-border-color: #efcac9;
+  --bs-btn-hover-color: var(--mc-rouge-texte);
+  --bs-btn-hover-bg: var(--mc-rouge-pale);
+  --bs-btn-hover-border-color: #e5b3b2;
+  --bs-btn-active-color: var(--mc-rouge-texte);
+  --bs-btn-active-bg: #f3d9d8;
+  --bs-btn-active-border-color: #e5b3b2;
+  --bs-btn-focus-box-shadow: 0 0 0 0.2rem rgba(180, 80, 79, 0.25);
+}
+
+.btn-danger {
+  --bs-btn-bg: var(--mc-rouge);
+  --bs-btn-border-color: var(--mc-rouge);
+  --bs-btn-hover-bg: #9c4140;
+  --bs-btn-hover-border-color: #9c4140;
+  --bs-btn-active-bg: #9c4140;
+  --bs-btn-active-border-color: #9c4140;
+}
+
+.btn-outline-secondary {
+  --bs-btn-color: var(--mc-texte-doux);
+  --bs-btn-border-color: var(--mc-bordure);
+  --bs-btn-hover-color: var(--mc-texte);
+  --bs-btn-hover-bg: var(--bs-tertiary-bg);
+  --bs-btn-hover-border-color: #d3dae3;
+  --bs-btn-active-color: var(--mc-texte);
+  --bs-btn-active-bg: #e4e9f0;
+  --bs-btn-active-border-color: #d3dae3;
+}
+
+.btn-link {
+  --bs-btn-color: var(--mc-bleu);
+  --bs-btn-hover-color: var(--mc-bleu-fonce);
+}
+
+/* ---- Champs de formulaire ---- */
+.form-control,
+.form-select {
+  border-color: var(--mc-bordure);
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: #9fbadb;
+  box-shadow: 0 0 0 0.2rem rgba(63, 111, 168, 0.2);
+}
+
+.form-label {
+  font-weight: 500;
+}
+
+/* ---- Cartes, tableaux, listes ---- */
+.card {
+  --bs-card-border-color: var(--mc-bordure);
+  box-shadow: 0 1px 2px rgba(31, 42, 61, 0.04);
+}
+
+.table {
+  --bs-table-bg: transparent;
+  --bs-table-hover-bg: #f0f4f9;
+  --bs-table-border-color: var(--mc-bordure);
+}
+
+.table-responsive {
+  background: #fff;
+  border: 1px solid var(--mc-bordure);
+  border-radius: var(--bs-border-radius-lg);
+  padding: 0.25rem 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.table-responsive > .table {
+  margin-bottom: 0;
+}
+
+.table-responsive > .table > :last-child > tr:last-child > * {
+  border-bottom: 0;
+}
+
+.table thead th {
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--mc-texte-doux);
+}
+
 .table td,
 .table th {
   vertical-align: middle;
@@ -39,12 +258,104 @@
   white-space: nowrap;
 }
 
-.table [aria-busy="true"],
 table[aria-busy="true"] tbody {
   opacity: 0.5;
 }
 
-/* Indicateur de tri sur les en-têtes de colonne cliquables */
+.list-group {
+  --bs-list-group-border-color: var(--mc-bordure);
+  --bs-list-group-active-bg: var(--mc-bleu-pale);
+  --bs-list-group-active-border-color: #c9d8ec;
+  --bs-list-group-active-color: var(--mc-bleu-texte);
+  --bs-list-group-action-hover-bg: #f0f4f9;
+}
+
+.pagination {
+  --bs-pagination-color: var(--mc-bleu-texte);
+  --bs-pagination-border-color: var(--mc-bordure);
+  --bs-pagination-hover-bg: var(--mc-bleu-pale);
+  --bs-pagination-hover-color: var(--mc-bleu-texte);
+  --bs-pagination-active-bg: var(--mc-bleu);
+  --bs-pagination-active-border-color: var(--mc-bleu);
+  --bs-pagination-focus-box-shadow: 0 0 0 0.2rem rgba(63, 111, 168, 0.25);
+}
+
+.modal {
+  --bs-modal-border-color: var(--mc-bordure);
+  --bs-modal-header-border-color: var(--mc-bordure);
+  --bs-modal-footer-border-color: var(--mc-bordure);
+}
+
+/* Badges et notifications : fonds pâles, texte foncé de la même teinte (rien de criard). */
+.badge {
+  flex-shrink: 0;
+  align-self: flex-start;
+  font-weight: 600;
+  border: 1px solid transparent;
+}
+
+.badge-doux-success { background: var(--mc-vert-pale); color: var(--mc-vert-texte); border-color: var(--bs-success-border-subtle); }
+.badge-doux-danger { background: var(--mc-rouge-pale); color: var(--mc-rouge-texte); border-color: var(--bs-danger-border-subtle); }
+.badge-doux-warning { background: var(--mc-ambre-pale); color: var(--mc-ambre-texte); border-color: var(--bs-warning-border-subtle); }
+.badge-doux-secondary { background: var(--bs-secondary-bg-subtle); color: var(--bs-secondary-text-emphasis); border-color: var(--bs-secondary-border-subtle); }
+.badge-doux-primary { background: var(--mc-bleu-pale); color: var(--mc-bleu-texte); border-color: var(--bs-primary-border-subtle); }
+
+.toast {
+  --bs-toast-max-width: 380px;
+  box-shadow: 0 6px 20px rgba(31, 42, 61, 0.1);
+}
+
+/* ---- Accueil ---- */
+.hero {
+  background: linear-gradient(135deg, #eaf1f9 0%, #f1f7f3 100%);
+  border-bottom: 1px solid var(--mc-bordure);
+}
+
+.hero .display-6 {
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+
+.hero .lead {
+  color: var(--mc-texte-doux);
+}
+
+.compteur {
+  background: #fff;
+  border: 1px solid var(--mc-bordure);
+  border-radius: var(--bs-border-radius-lg);
+  padding: 0.9rem 1.1rem;
+}
+
+.compteur .valeur {
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.compteur .libelle {
+  font-size: 0.85rem;
+  color: var(--mc-texte-doux);
+}
+
+/* ---- Tri par colonne ---- */
+.table thead th .tri {
+  font: inherit;
+  text-transform: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+}
+
+.table thead th .tri:hover {
+  color: var(--mc-texte);
+}
+
+/* Pages à grand tableau : un peu plus de largeur sur les écrans de portable */
+.container-large {
+  max-width: 1440px;
+}
+
 .tri::after {
   content: " ↕";
   opacity: 0.35;
@@ -61,7 +372,7 @@ table[aria-busy="true"] tbody {
   opacity: 1;
 }
 
-/* Graphiques du tableau de bord */
+/* ---- Graphiques du tableau de bord ---- */
 .zone-graphique {
   position: relative;
   min-height: 260px;
@@ -71,18 +382,37 @@ table[aria-busy="true"] tbody {
   height: 640px;
 }
 
-/* Page de connexion */
+/* ---- Connexion ---- */
 .carte-connexion {
   max-width: 26rem;
 }
 
-/* Un badge de statut ne doit jamais se tasser sur plusieurs lignes */
-.badge {
-  flex-shrink: 0;
-  align-self: flex-start;
+.carte-connexion .logo-connexion {
+  width: 56px;
+  height: 56px;
 }
 
-/* Jauge de remplissage d'une formation */
+/* ---- Jauge de remplissage d'une formation ---- */
 .jauge {
   height: 0.4rem;
+  --bs-progress-bg: #e7ecf2;
+}
+
+.progress-bar.bg-primary { background-color: #6f9acb !important; }
+.progress-bar.bg-warning { background-color: #e2b75c !important; }
+.progress-bar.bg-danger { background-color: #c97473 !important; }
+
+/* ---- Pied de page ---- */
+.pied {
+  background: #fff;
+  border-top: 1px solid var(--mc-bordure);
+  color: var(--mc-texte-doux);
+}
+
+/* Mouvements réduits si le système le demande */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition: none !important;
+    animation: none !important;
+  }
 }

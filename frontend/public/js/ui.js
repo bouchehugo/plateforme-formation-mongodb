@@ -45,7 +45,7 @@ const STATUTS = {
 };
 export function badgeStatut(statut) {
   const [libelle, couleur] = STATUTS[statut] ?? [statut, 'secondary'];
-  return brut(`<span class="badge text-bg-${couleur}">${echapper(libelle)}</span>`);
+  return brut(`<span class="badge badge-doux-${couleur}">${echapper(libelle)}</span>`);
 }
 
 // ---------- Messages (toasts Bootstrap) ----------
@@ -61,9 +61,10 @@ export function notifier(message, type = 'success') {
   }
   const couleur = { success: 'success', error: 'danger', warning: 'warning', info: 'primary' }[type] ?? 'primary';
   const toast = document.createElement('div');
-  toast.className = `toast align-items-center text-bg-${couleur} border-0`;
+  // Fond pâle et texte foncé de la même teinte (charte MonCampus : rien de criard).
+  toast.className = `toast align-items-center badge-doux-${couleur}`;
   toast.setAttribute('role', type === 'error' ? 'alert' : 'status');
-  toast.innerHTML = '<div class="d-flex"><div class="toast-body"></div><button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Fermer"></button></div>';
+  toast.innerHTML = '<div class="d-flex"><div class="toast-body fw-medium"></div><button type="button" class="btn-close me-2 m-auto" data-bs-dismiss="toast" aria-label="Fermer"></button></div>';
   toast.querySelector('.toast-body').textContent = message;
   zone.append(toast);
   const instance = new bootstrap.Toast(toast, { delay: type === 'error' ? 7000 : 4000 });

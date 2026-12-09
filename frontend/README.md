@@ -3,6 +3,27 @@
 Le serveur Node.js (`server.js`, Express) sert les pages de `public/`. Le JavaScript de chaque page
 appelle l'API Symfony en JSON avec le jeton JWT, selon le contrat de [`docs/api-contrat.md`](../docs/api-contrat.md).
 
+## Charte graphique MonCampus
+
+- **Logo** : `public/img/logo-mark.svg` (pictogramme, aussi utilisé comme favicon) et
+  `public/img/logo-moncampus.svg` (pictogramme + nom, pour le rapport et la présentation).
+  Une toque de diplômé posée sur les colonnes d'un bâtiment de campus.
+- **Style** : minimaliste et professionnel, tons pâles, rien de criard. Fonds clairs, cartes blanches,
+  badges et messages en fond pâle avec texte foncé de la même teinte.
+- **Police** : Plus Jakarta Sans, servie en local (paquet `@fontsource/plus-jakarta-sans`).
+- **Couleurs** (variables `--mc-*` en haut de `public/css/style.css`, reprises par Bootstrap) :
+
+| Rôle | Couleur | Pâle (fond) | Texte sur le pâle |
+|---|---|---|---|
+| Principale (boutons, liens) | `#3F6FA8` | `#E7EEF7` | `#2C4F7C` |
+| Succès | `#3B7D5C` | `#E4F2EA` | `#2D6248` |
+| Danger | `#B4504F` | `#F9E8E7` | `#923D3C` |
+| Attention | — | `#FBF1DC` | `#7D5A14` |
+| Fond de page / bordures / texte | `#F5F7FA` / `#E1E6ED` / `#1F2A3D` | | |
+
+Tous les couples texte / fond respectent un contraste d'au moins 4,5:1 (lisibilité, accessibilité).
+Pour changer une couleur partout, modifier uniquement sa variable `--mc-*`.
+
 ## Pages
 
 | Page | Rôle | Ce qu'on y fait | Routes API utilisées |
