@@ -16,6 +16,21 @@ use Symfony\Component\Security\Http\Attribute\CurrentUser;
  */
 final class AuthController
 {
+    /**
+     * POST /api/login avec un body JSON valide : le firewall "login" répond lui-même (jeton ou 401)
+     * et cette méthode n'est jamais appelée.
+     * Elle ne sert que si le body n'est pas du JSON avec email et password : on répond 400 clairement
+     * au lieu d'une erreur 404 incompréhensible.
+     */
+    #[Route('/api/login', name: 'api_login', methods: ['POST'])]
+    public function loginSansJson(): JsonResponse
+    {
+        return new JsonResponse([
+            'code' => 400,
+            'message' => 'Envoyez un body JSON : {"email": "...", "password": "..."} avec l\'en-tête Content-Type: application/json.',
+        ], 400);
+    }
+
     /** Renvoie l'utilisateur connecté : le front l'appelle pour connaître son rôle et son profil. */
     #[Route('/api/me', name: 'api_me', methods: ['GET'])]
     public function me(#[CurrentUser] Utilisateur $utilisateur): JsonResponse

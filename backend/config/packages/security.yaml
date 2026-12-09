@@ -26,6 +26,10 @@ security:
                 password_path: password
                 success_handler: lexik_jwt_authentication.handler.authentication_success
                 failure_handler: lexik_jwt_authentication.handler.authentication_failure
+            # Protection contre le "brute force" : 5 essais ratés par minute pour un même email + IP, puis 429.
+            login_throttling:
+                max_attempts: 5
+                interval: '1 minute'
 
         # Toutes les autres routes /api : le JWT envoyé dans l'en-tête
         # "Authorization: Bearer <jeton>" est vérifié à chaque requête. Pas de session (stateless).

@@ -9,8 +9,3 @@
 
 controllers:
     resource: routing.controllers
-
-# Connexion : la route existe pour le firewall "login" (security.yaml), qui répond à la place d'un contrôleur.
-api_login:
-    path: /api/login
-    methods: [POST]
