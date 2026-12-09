@@ -1,0 +1,66 @@
+erDiagram
+    UTILISATEURS o|--o| ADMINISTRATEURS : "profilId si admin"
+    UTILISATEURS o|--o| ETUDIANTS : "profilId si étudiant"
+    UTILISATEURS o|--o| FORMATEURS : "profilId si formateur"
+    FORMATEURS ||--o{ FORMATIONS : "formateurId"
+    ETUDIANTS ||--o{ INSCRIPTIONS : "etudiantId"
+    FORMATIONS ||--o{ INSCRIPTIONS : "formationId"
+
+    UTILISATEURS {
+      ObjectId _id PK
+      string email UK
+      string passwordHash
+      string_array roles
+      string statut
+      string typeProfil
+      ObjectId profilId FK
+      date createdAt
+    }
+    ADMINISTRATEURS {
+      ObjectId _id PK
+      string nom
+      string prenom
+      string email UK
+      date createdAt
+      string statut
+    }
+    ETUDIANTS {
+      ObjectId _id PK
+      string nom
+      string prenom
+      string email UK
+      string niveau
+      date createdAt
+      string statut
+    }
+    FORMATEURS {
+      ObjectId _id PK
+      string nom
+      string prenom
+      string email UK
+      string specialite
+      string statut
+    }
+    FORMATIONS {
+      ObjectId _id PK
+      string titre
+      string description
+      string categorie
+      Decimal128 prix
+      int dureeHeures
+      int capaciteMax
+      ObjectId formateurId FK
+      date dateDebut
+      date dateFin
+      string statut
+      int placesOccupees
+    }
+    INSCRIPTIONS {
+      ObjectId _id PK
+      ObjectId etudiantId FK
+      ObjectId formationId FK
+      date dateInscription
+      string statut
+      number note
+      date dateAnnulation
+    }
