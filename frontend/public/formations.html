@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Formations · Plateforme de formation</title>
+  <link rel="stylesheet" href="/vendor/bootstrap/css/bootstrap.min.css">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="d-flex flex-column min-vh-100">
+
+  <header id="entete"></header>
+
+  <main id="contenu" class="flex-grow-1 py-4">
+    <div class="container">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <h1 class="h3 mb-0">Formations</h1>
+        <button type="button" class="btn btn-primary d-none" id="bouton-ajouter" data-role="admin">Créer une formation</button>
+      </div>
+
+      <form id="filtres" class="row g-2 align-items-end mb-3" role="search">
+        <div class="col-md-4">
+          <label for="q" class="form-label small">Rechercher</label>
+          <input type="search" class="form-control" id="q" name="q" placeholder="Titre, description ou catégorie" maxlength="100">
+        </div>
+        <div class="col-6 col-md-3">
+          <label for="filtre-categorie" class="form-label small">Catégorie</label>
+          <select class="form-select" id="filtre-categorie" name="categorie"><option value="">Toutes</option></select>
+        </div>
+        <div class="col-6 col-md-2 d-none" data-role="admin formateur">
+          <label for="filtre-statut" class="form-label small">Statut</label>
+          <select class="form-select" id="filtre-statut" name="statut">
+            <option value="">Tous</option><option value="brouillon">Brouillon</option>
+            <option value="publiee">Publiée</option><option value="archivee">Archivée</option>
+          </select>
+        </div>
+        <div class="col-6 col-md-2">
+          <label for="filtre-prix" class="form-label small">Prix maximum (€)</label>
+          <input type="number" class="form-control" id="filtre-prix" name="prixMax" min="0" step="10" inputmode="numeric">
+        </div>
+        <div class="col-6 col-md-1">
+          <button type="reset" class="btn btn-outline-secondary w-100">Effacer</button>
+        </div>
+      </form>
+      <p id="compteur" class="small text-body-secondary" aria-live="polite"></p>
+
+      <div class="table-responsive">
+        <table class="table table-hover align-middle">
+          <thead>
+            <tr>
+              <th scope="col" data-tri="titre">Formation</th>
+              <th scope="col" data-tri="categorie">Catégorie</th>
+              <th scope="col">Formateur</th>
+              <th scope="col" data-tri="dateDebut">Dates</th>
+              <th scope="col" class="nombre" data-tri="dureeHeures">Durée</th>
+              <th scope="col" class="nombre" data-tri="prix">Prix</th>
+              <th scope="col" data-tri="placesOccupees">Places</th>
+              <th scope="col" class="d-none" data-role="admin formateur">Statut</th>
+              <th scope="col" class="text-end">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="lignes"></tbody>
+        </table>
+      </div>
+      <div id="pagination" class="d-flex justify-content-center"></div>
+    </div>
+  </main>
+
+  <!-- Détail d'une formation (tous les rôles) -->
+  <div class="modal fade" id="modale-detail" tabindex="-1" aria-labelledby="titre-detail" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title h5" id="titre-detail">Formation</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+        </div>
+        <div class="modal-body" id="contenu-detail"></div>
+        <div class="modal-footer" id="pied-detail"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Création / modification (administrateur) -->
+  <div class="modal fade" id="modale-formation" tabindex="-1" aria-labelledby="titre-modale" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+      <form class="modal-content" novalidate>
+        <div class="modal-header">
+          <h2 class="modal-title h5" id="titre-modale" data-titre>Formation</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+        </div>
+        <div class="modal-body">
+          <div class="row g-3">
+            <div class="col-md-8">
+              <label for="titre" class="form-label">Titre</label>
+              <input class="form-control" id="titre" name="titre" required maxlength="150">
+            </div>
+            <div class="col-md-4">
+              <label for="categorie" class="form-label">Catégorie</label>
+              <input class="form-control" id="categorie" name="categorie" required maxlength="80" list="liste-categories">
+              <datalist id="liste-categories"></datalist>
+            </div>
+            <div class="col-12">
+              <label for="description" class="form-label">Description</label>
+              <textarea class="form-control" id="description" name="description" rows="3" required maxlength="2000"></textarea>
+            </div>
+            <div class="col-md-6">
+              <label for="formateurId" class="form-label">Formateur responsable</label>
+              <select class="form-select" id="formateurId" name="formateurId" required><option value="">Choisir…</option></select>
+            </div>
+            <div class="col-md-6">
+              <label for="statut" class="form-label">Statut</label>
+              <select class="form-select" id="statut" name="statut" required>
+                <option value="brouillon">Brouillon (non visible des étudiants)</option>
+                <option value="publiee">Publiée</option>
+                <option value="archivee">Archivée</option>
+              </select>
+            </div>
+            <div class="col-6 col-md-4">
+              <label for="prix" class="form-label">Prix (€)</label>
+              <input type="number" class="form-control" id="prix" name="prix" required min="0" step="0.01">
+            </div>
+            <div class="col-6 col-md-4">
+              <label for="dureeHeures" class="form-label">Durée (heures)</label>
+              <input type="number" class="form-control" id="dureeHeures" name="dureeHeures" required min="1" step="1">
+            </div>
+            <div class="col-6 col-md-4">
+              <label for="capaciteMax" class="form-label">Capacité maximale</label>
+              <input type="number" class="form-control" id="capaciteMax" name="capaciteMax" required min="1" step="1">
+            </div>
+            <div class="col-6 col-md-6">
+              <label for="dateDebut" class="form-label">Date de début</label>
+              <input type="date" class="form-control" id="dateDebut" name="dateDebut" required>
+            </div>
+            <div class="col-6 col-md-6">
+              <label for="dateFin" class="form-label">Date de fin</label>
+              <input type="date" class="form-control" id="dateFin" name="dateFin" required>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Annuler</button>
+          <button type="submit" class="btn btn-primary">Enregistrer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Étudiants inscrits à une formation (administrateur) -->
+  <div class="modal fade" id="modale-inscrits" tabindex="-1" aria-labelledby="titre-inscrits" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title h5" id="titre-inscrits">Inscrits</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+        </div>
+        <div class="modal-body">
+          <form id="formulaire-inscrire" class="row g-2 align-items-end mb-3" novalidate>
+            <div class="col-sm-5">
+              <label for="recherche-etudiant" class="form-label small">Inscrire un étudiant</label>
+              <input type="search" class="form-control" id="recherche-etudiant" placeholder="Nom ou email" maxlength="100">
+            </div>
+            <div class="col-sm-5">
+              <label for="etudiantId" class="form-label small visually-hidden">Étudiant</label>
+              <select class="form-select" id="etudiantId" name="etudiantId" required><option value="">Choisir un étudiant…</option></select>
+            </div>
+            <div class="col-sm-2">
+              <button type="submit" class="btn btn-primary w-100">Inscrire</button>
+            </div>
+          </form>
+          <div id="contenu-inscrits"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer id="pied"></footer>
+
+  <script src="/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+  <script src="/config.js"></script>
+  <script type="module" src="/js/pages/formations.js"></script>
+</body>
+</html>
