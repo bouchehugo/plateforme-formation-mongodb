@@ -1,5 +1,10 @@
 /* Styles communs à toutes les pages. Bootstrap fait l'essentiel, on ne surcharge que le nécessaire. */
 
+:root {
+  /* Couleur des graphiques (une seule teinte : ce sont des grandeurs, pas des catégories à distinguer). */
+  --graphique-1: #257de0;
+}
+
 .hero {
   background: var(--bs-tertiary-bg);
   border-bottom: 1px solid var(--bs-border-color);
@@ -20,4 +25,64 @@
 .compteur .libelle {
   font-size: 0.875rem;
   color: var(--bs-secondary-color);
+}
+
+/* Tableaux de liste */
+.table td,
+.table th {
+  vertical-align: middle;
+}
+
+.table .nombre {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.table [aria-busy="true"],
+table[aria-busy="true"] tbody {
+  opacity: 0.5;
+}
+
+/* Indicateur de tri sur les en-têtes de colonne cliquables */
+.tri::after {
+  content: " ↕";
+  opacity: 0.35;
+  font-weight: normal;
+}
+
+.tri[data-sens="asc"]::after {
+  content: " ↑";
+  opacity: 1;
+}
+
+.tri[data-sens="desc"]::after {
+  content: " ↓";
+  opacity: 1;
+}
+
+/* Graphiques du tableau de bord */
+.zone-graphique {
+  position: relative;
+  min-height: 260px;
+}
+
+.zone-graphique.haute {
+  height: 640px;
+}
+
+/* Page de connexion */
+.carte-connexion {
+  max-width: 26rem;
+}
+
+/* Un badge de statut ne doit jamais se tasser sur plusieurs lignes */
+.badge {
+  flex-shrink: 0;
+  align-self: flex-start;
+}
+
+/* Jauge de remplissage d'une formation */
+.jauge {
+  height: 0.4rem;
 }
