@@ -108,6 +108,8 @@ python database/create_database.py
 python database/verify_database.py
 ```
 
+Pour initialiser une **instance Atlas commune** depuis CMD, installer d'abord les dépendances ci-dessus puis lancer `python database/setup_atlas.py`. L'URI Atlas est demandée avec une saisie masquée ; ne l'ajoutez jamais au dépôt.
+
 ### 4. Lancer l'application
 
 Deux terminaux, un par serveur.

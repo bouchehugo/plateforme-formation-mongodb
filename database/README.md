@@ -18,6 +18,10 @@ Un mot de passe aléatoire commun aux trois comptes de démonstration est écrit
 
 Le script `init.js` reste disponible si seule la création de collections vides via `mongosh` est souhaitée ; pour une installation complète, utilisez `create_database.py`.
 
+### Initialiser le cluster Atlas depuis CMD
+
+Dans l'invite de commandes Windows, après avoir installé les dépendances, lancer `python database/setup_atlas.py`. Le script demande l'URI `mongodb+srv://…` avec une **saisie masquée**, crée la base `plateforme_formation` puis la vérifie. Il refuse une URI contenant encore `<db_password>`. Ne copiez jamais l'URI avec mot de passe dans GitHub, une capture d'écran ou une conversation.
+
 ## Voir la base dans MongoDB Compass
 
 Se connecter avec `mongodb://127.0.0.1:27017`, puis ouvrir la base `plateforme_formation`. Les six collections apparaissent dans la barre latérale. La collection `administrateurs` contient le profil de l'admin ; `utilisateurs` contient son compte et le rôle `ROLE_ADMIN`.
