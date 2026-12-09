@@ -33,7 +33,7 @@ Navigateur ──> frontend/ (Node.js + Express, port 3000)
   `updateMany`, `aggregate`...) sont écrites directement dans les classes de `backend/src/Repository/`,
   sans ODM, pour pouvoir les montrer et les expliquer au jury.
 - **Front** : Node.js sert les pages de `frontend/public/`. Le JavaScript de chaque page appelle l'API.
-- **Base** : scripts `mongosh` dans `database/`.
+- **Base** : script Python reproductible dans `database/` ; `init.js` reste disponible pour créer seulement les collections vides.
 
 ## Structure du dépôt
 
@@ -46,7 +46,7 @@ backend/            API Symfony
 frontend/           site Node.js
   server.js         serveur Express
   public/           pages HTML, css/, js/
-database/           scripts mongosh : init, index, données de test, requêtes de démo
+database/           création, validateurs, index, données de test et vérification MongoDB
 docs/               cahier des charges, diagrammes, modèle de données, rapport, soutenance
 ```
 
@@ -63,17 +63,15 @@ docs/               cahier des charges, diagrammes, modèle de données, rapport
 | Symfony CLI (conseillé) | 5.x | `symfony version` |
 | Node.js | 22.9 ou plus | `node -v` |
 | MongoDB Community Server | 8 ou plus | service Windows « MongoDB » démarré |
-| mongosh | 2.x | `mongosh --version` |
+| Python | 3.10 ou plus | `python --version` |
 
-MongoDB et mongosh s'installent avec winget :
+MongoDB s'installe avec winget :
 
 ```powershell
 winget install --id MongoDB.Server -e
 ```
 
-```powershell
-winget install --id MongoDB.Shell -e
-```
+`mongosh` est facultatif pour le script Python de création ; il sert à lancer `database/init.js` ou des requêtes manuelles : `winget install --id MongoDB.Shell -e`.
 
 MongoDB Compass (interface graphique, facultatif) : `winget install --id MongoDB.Compass.Community -e`.
 
@@ -89,7 +87,7 @@ MongoDB Compass (interface graphique, facultatif) : `winget install --id MongoDB
 ### 2. Récupérer le projet
 
 ```powershell
-git clone https://github.com/bouchehugo/plateforme-formation-mongodb.git
+git clone --branch MongoDB https://github.com/bouchehugo/plateforme-formation-mongodb.git
 ```
 
 ```powershell
@@ -107,8 +105,12 @@ cd frontend; npm install; cd ..
 ```
 
 ```powershell
-mongosh database/init.js
+python -m pip install -r database/requirements.txt
+python database/create_database.py
+python database/verify_database.py
 ```
+
+Pour initialiser une **instance Atlas commune** depuis CMD, installer d'abord les dépendances ci-dessus puis lancer `python database/setup_atlas.py`. L'URI Atlas est demandée avec une saisie masquée ; ne l'ajoutez jamais au dépôt.
 
 ### 4. Lancer l'application
 
@@ -244,7 +246,7 @@ données avec `textContent` ou le gabarit `` html`...` `` de `public/js/ui.js`, 
 
 ## Comptes de démonstration
 
-À venir avec le script de peuplement (`database/seed.js`).
+Après `python database/create_database.py`, lire le mot de passe généré dans `database/demo_credentials.local.txt` (fichier local exclu de Git). Les trois emails sont `admin@example.test`, `formateur01@example.test` et `etudiant001@example.test`.
 
 ## Dépannage
 

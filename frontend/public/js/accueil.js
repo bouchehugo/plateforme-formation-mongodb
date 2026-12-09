@@ -2,6 +2,7 @@
 
 const LIBELLES = {
   utilisateurs: 'Utilisateurs',
+  administrateurs: 'Administrateurs',
   etudiants: 'Étudiants',
   formateurs: 'Formateurs',
   formations: 'Formations',

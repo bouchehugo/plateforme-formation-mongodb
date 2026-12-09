@@ -5,5 +5,10 @@
 Thumbs.db
 .DS_Store
 
+# Identifiants de démonstration générés localement
+database/demo_credentials.local.txt
+database/__pycache__/
+.venv/
+
 # Fichiers temporaires Word / Office
 ~$*

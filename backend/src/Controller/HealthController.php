@@ -13,7 +13,7 @@ use Symfony\Component\Routing\Attribute\Route;
  */
 final class HealthController
 {
-    private const COLLECTIONS = ['utilisateurs', 'etudiants', 'formateurs', 'formations', 'inscriptions'];
+    private const COLLECTIONS = ['utilisateurs', 'administrateurs', 'etudiants', 'formateurs', 'formations', 'inscriptions'];
 
     public function __construct(private readonly Database $db)
     {

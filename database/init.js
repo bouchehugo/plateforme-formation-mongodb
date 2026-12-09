@@ -1,4 +1,4 @@
-// Crée la base et les 5 collections obligatoires du projet.
+// Crée la base et les 6 collections du projet, dont administrateurs.
 // Lancement (depuis la racine du dépôt) :
 //   mongosh database/init.js
 //
@@ -6,7 +6,7 @@
 // Les index et les données de test viennent dans des scripts séparés (voir database/README.md).
 
 const NOM_BASE = 'plateforme_formation';
-const COLLECTIONS = ['utilisateurs', 'etudiants', 'formateurs', 'formations', 'inscriptions'];
+const COLLECTIONS = ['utilisateurs', 'administrateurs', 'etudiants', 'formateurs', 'formations', 'inscriptions'];
 
 const base = db.getSiblingDB(NOM_BASE);
 const existantes = base.getCollectionNames();
