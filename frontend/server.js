@@ -16,6 +16,8 @@ const app = express();
 // Bootstrap et Chart.js sont installés par npm et servis depuis node_modules (pas besoin d'internet).
 app.use('/vendor/bootstrap', express.static(path.join(__dirname, 'node_modules/bootstrap/dist')));
 app.use('/vendor/chart.js', express.static(path.join(__dirname, 'node_modules/chart.js/dist')));
+// Police Plus Jakarta Sans de la charte MonCampus, servie en local elle aussi.
+app.use('/vendor/police', express.static(path.join(__dirname, 'node_modules/@fontsource/plus-jakarta-sans')));
 
 // Donne l'adresse de l'API et le mode démo aux scripts du navigateur (voir public/js/api.js).
 app.get('/config.js', (req, res) => {
