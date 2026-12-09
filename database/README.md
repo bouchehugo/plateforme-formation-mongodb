@@ -24,7 +24,9 @@ Dans l'invite de commandes Windows, après avoir installé les dépendances, lan
 
 ## Voir la base dans MongoDB Compass
 
-Se connecter avec `mongodb://127.0.0.1:27017`, puis ouvrir la base `plateforme_formation`. Les six collections apparaissent dans la barre latérale. La collection `administrateurs` contient le profil de l'admin ; `utilisateurs` contient son compte et le rôle `ROLE_ADMIN`.
+Base commune de l'équipe : dans Compass, **Add new connection**, coller l'adresse Atlas
+`mongodb+srv://…` (la même que dans `backend/.env.local`), puis **Connect**.
+Base locale : se connecter avec `mongodb://127.0.0.1:27017`. Ouvrir ensuite la base `plateforme_formation`. Les six collections apparaissent dans la barre latérale. La collection `administrateurs` contient le profil de l'admin ; `utilisateurs` contient son compte et le rôle `ROLE_ADMIN`.
 
 ## Modèle et limites
 

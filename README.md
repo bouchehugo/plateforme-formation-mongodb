@@ -33,7 +33,8 @@ Navigateur ──> frontend/ (Node.js + Express, port 3000)
   `updateMany`, `aggregate`...) sont écrites directement dans les classes de `backend/src/Repository/`,
   sans ODM, pour pouvoir les montrer et les expliquer au jury.
 - **Front** : Node.js sert les pages de `frontend/public/`. Le JavaScript de chaque page appelle l'API.
-- **Base** : script Python reproductible dans `database/` ; `init.js` reste disponible pour créer seulement les collections vides.
+- **Base** : un cluster **MongoDB Atlas partagé** par l'équipe, créé et rempli par le script Python
+  reproductible de `database/` ; `init.js` reste disponible pour créer seulement les collections vides.
 
 ## Structure du dépôt
 
@@ -87,7 +88,7 @@ MongoDB Compass (interface graphique, facultatif) : `winget install --id MongoDB
 ### 2. Récupérer le projet
 
 ```powershell
-git clone --branch MongoDB https://github.com/bouchehugo/plateforme-formation-mongodb.git
+git clone https://github.com/bouchehugo/plateforme-formation-mongodb.git
 ```
 
 ```powershell
@@ -106,11 +107,37 @@ cd frontend; npm install; cd ..
 
 ```powershell
 python -m pip install -r database/requirements.txt
-python database/create_database.py
-python database/verify_database.py
 ```
 
-Pour initialiser une **instance Atlas commune** depuis CMD, installer d'abord les dépendances ci-dessus puis lancer `python database/setup_atlas.py`. L'URI Atlas est demandée avec une saisie masquée ; ne l'ajoutez jamais au dépôt.
+### 3 bis. Se brancher sur la base commune MongoDB Atlas
+
+**L'équipe travaille sur une seule base partagée, hébergée sur MongoDB Atlas** : tout le monde voit les
+mêmes données, y compris pendant la démo. Le cluster est créé et rempli une seule fois
+(`python database/setup_atlas.py`, adresse et mot de passe saisis de façon masquée).
+
+Ensuite, chaque membre :
+
+1. récupère l'**adresse de connexion Atlas** (`mongodb+srv://…`) auprès de l'équipe, par message privé.
+   Jamais dans GitHub, une capture d'écran ou un fichier commité ;
+2. vérifie qu'Atlas accepte son adresse IP : **Atlas > Network Access**, ajouter son IP actuelle
+   (ou l'IP de l'école). Sans ça, la connexion est refusée ;
+3. crée le fichier `backend/.env.local` (ignoré par Git) avec :
+
+   ```
+   MONGODB_URL="mongodb+srv://utilisateur:motdepasse@cluster.xxxxx.mongodb.net/?retryWrites=true&w=majority"
+   MONGODB_DB=plateforme_formation
+   ```
+
+   Les guillemets sont obligatoires (l'adresse contient des `&`). Si le mot de passe contient des
+   caractères spéciaux (`@`, `:`, `/`, `#`…), les encoder (`@` → `%40`) ou changer de mot de passe.
+4. relance le serveur Symfony : la page d'accueil doit afficher **Base MongoDB : Connectée** avec
+   les données communes (100 étudiants, 20 formateurs…).
+
+Pour lancer les scripts Python sur Atlas plutôt qu'en local, définir la variable avant :
+`$env:MONGODB_URL = "mongodb+srv://…"` puis `python database/verify_database.py`.
+
+**Sans internet** : supprimer (ou renommer) `backend/.env.local` pour revenir au MongoDB local,
+puis remplir la base locale avec `python database/create_database.py`.
 
 ### 4. Lancer l'application
 
@@ -139,7 +166,7 @@ Vérifier l'API seule : <http://127.0.0.1:8000/api/health>.
 
 Pour changer une valeur sur votre PC sans la commiter :
 
-- back : créer `backend/.env.local` (ex. `MONGODB_URL=mongodb://127.0.0.1:27018`) ;
+- back : `backend/.env.local`, qui contient l'adresse de la base Atlas (voir l'étape 3 bis) ;
 - front : copier `frontend/.env.example` en `frontend/.env`.
 
 Ces deux fichiers sont ignorés par Git.
@@ -253,6 +280,8 @@ Après `python database/create_database.py`, lire le mot de passe généré dans
 | Symptôme | Cause probable |
 |---|---|
 | Accueil : « Impossible de joindre l'API » | Le serveur Symfony n'est pas lancé sur le port 8000 |
-| Accueil : « Base MongoDB : Erreur » | Le service MongoDB est arrêté : `services.msc` > MongoDB > Démarrer |
+| Accueil : « Base MongoDB : Erreur » avec Atlas | Votre IP n'est pas autorisée (Atlas > Network Access), pas d'internet, ou adresse incorrecte dans `backend/.env.local` |
+| `bad auth : authentication failed` | Mauvais utilisateur ou mot de passe Atlas (Atlas > Database Access), ou caractère spécial non encodé |
+| Accueil : « Base MongoDB : Erreur » en local | Le service MongoDB est arrêté : `services.msc` > MongoDB > Démarrer |
 | `Class "MongoDB\Client" not found` ou `ext-mongodb` manquant | Extension PHP mongodb absente : voir l'étape 1 |
 | `mongosh` introuvable | Rouvrir le terminal après l'installation (le PATH est mis à jour) |
