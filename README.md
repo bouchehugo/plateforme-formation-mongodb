@@ -152,6 +152,22 @@ Le sujet note la régularité des commits, la participation des trois membres, l
   Exemples : `feature/modele-donnees`, `feature/seed`, `feature/auth-jwt`, `feature/crud-etudiants`, `feature/dashboard`.
 - `docs/<sujet>` : pour la documentation (cahier des charges, diagrammes).
 
+**Branches déjà créées**
+
+| Branche | Pour | Qui |
+|---|---|---|
+| `docs/cahier-des-charges` | Le cahier des charges, le diagramme des cas d'utilisation et les premiers diagrammes du modèle de données. Les fichiers vont dans `docs/` (voir `docs/README.md`). Une fois terminé, ouvrir une Pull Request vers `develop`. | Val et Ben |
+
+Pour la récupérer :
+
+```powershell
+git fetch
+```
+
+```powershell
+git switch docs/cahier-des-charges
+```
+
 **Cycle d'une fonctionnalité**
 
 ```powershell
