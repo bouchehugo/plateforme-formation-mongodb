@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mes inscriptions et notes · Plateforme de formation</title>
+  <link rel="stylesheet" href="/vendor/bootstrap/css/bootstrap.min.css">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="d-flex flex-column min-vh-100">
+
+  <header id="entete"></header>
+
+  <main id="contenu" class="flex-grow-1 py-4">
+    <div class="container">
+      <h1 class="h3 mb-4">Mes inscriptions et notes</h1>
+
+      <div class="row g-3 mb-4" id="resume">
+        <div class="col-6 col-md-3"><div class="compteur h-100"><div class="valeur" id="moyenne">—</div><div class="libelle">Moyenne générale</div></div></div>
+        <div class="col-6 col-md-3"><div class="compteur h-100"><div class="valeur" id="nb-actives">—</div><div class="libelle">Inscriptions actives</div></div></div>
+        <div class="col-6 col-md-3"><div class="compteur h-100"><div class="valeur" id="nb-notes">—</div><div class="libelle">Formations notées</div></div></div>
+      </div>
+
+      <div class="table-responsive">
+        <table class="table align-middle">
+          <thead>
+            <tr>
+              <th scope="col">Formation</th>
+              <th scope="col">Dates</th>
+              <th scope="col">Inscrit le</th>
+              <th scope="col">Statut</th>
+              <th scope="col" class="nombre">Note</th>
+              <th scope="col" class="text-end">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="lignes"><tr><td colspan="6" class="text-center py-4 text-body-secondary">Chargement…</td></tr></tbody>
+        </table>
+      </div>
+      <p class="small text-body-secondary">Une inscription peut être annulée jusqu’à la date de début de la formation.
+        Ensuite, adressez-vous à l’administration.</p>
+    </div>
+  </main>
+
+  <footer id="pied"></footer>
+
+  <script src="/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+  <script src="/config.js"></script>
+  <script type="module" src="/js/pages/mes-inscriptions.js"></script>
+</body>
+</html>
