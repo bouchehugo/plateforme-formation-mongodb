@@ -1,0 +1,6 @@
+framework:
+    # Messages de validation de Symfony en français (ex. "Cette valeur doit être de type string.")
+    default_locale: fr
+    translator:
+        default_path: '%kernel.project_dir%/translations'
+        providers:

@@ -1,0 +1,414 @@
+{
+  "info": {
+    "name": "Plateforme formation - Tests backend (Ben)",
+    "description": "Tests de l'API Symfony : connexion JWT, inscriptions, notes, droits, suppressions, comptes, sécurité.\n\nAvant de lancer : onglet Variables de la collection, renseigner `motDePasse` (mot de passe des comptes de démo). Ne pas commiter la collection avec le mot de passe rempli.\n\nLancer les requêtes dans l'ordre (ou Run collection). Le dossier 7 bloque le compte admin 1 minute : le lancer en dernier.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://127.0.0.1:8000" },
+    { "key": "motDePasse", "value": "" },
+    { "key": "formation01", "value": "0d1125689360bae8b077b979" },
+    { "key": "formation02", "value": "9ac7a3f22343b3a1b2c451e1" },
+    { "key": "inscriptionEtudiant001F01", "value": "d70fedd5ad5024b523e75b10" },
+    { "key": "inscriptionAutreEtudiant", "value": "895667b7732f1780877954af" },
+    { "key": "tokenAdmin", "value": "" },
+    { "key": "tokenFormateur", "value": "" },
+    { "key": "tokenEtudiant", "value": "" },
+    { "key": "inscriptionCreee", "value": "" },
+    { "key": "nouvelEmail", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "0 - Connexion (F01)",
+      "item": [
+        {
+          "name": "Login admin",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('200 + jeton', () => { pm.response.to.have.status(200); pm.expect(pm.response.json().token).to.be.a('string'); });",
+            "pm.collectionVariables.set('tokenAdmin', pm.response.json().token);"
+          ] } }],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"admin@example.test\",\n  \"password\": \"{{motDePasse}}\"\n}" },
+            "url": "{{baseUrl}}/api/login"
+          }
+        },
+        {
+          "name": "Login formateur01",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('200 + jeton', () => pm.response.to.have.status(200));",
+            "pm.collectionVariables.set('tokenFormateur', pm.response.json().token);"
+          ] } }],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"formateur01@example.test\",\n  \"password\": \"{{motDePasse}}\"\n}" },
+            "url": "{{baseUrl}}/api/login"
+          }
+        },
+        {
+          "name": "Login etudiant001",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('200 + jeton', () => pm.response.to.have.status(200));",
+            "pm.collectionVariables.set('tokenEtudiant', pm.response.json().token);"
+          ] } }],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"etudiant001@example.test\",\n  \"password\": \"{{motDePasse}}\"\n}" },
+            "url": "{{baseUrl}}/api/login"
+          }
+        },
+        {
+          "name": "Mon profil (GET /api/me)",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('200 + ROLE_ETUDIANT', () => { pm.response.to.have.status(200); pm.expect(pm.response.json().roles).to.include('ROLE_ETUDIANT'); });"
+          ] } }],
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{tokenEtudiant}}", "type": "string" }] },
+            "method": "GET",
+            "url": "{{baseUrl}}/api/me"
+          }
+        },
+        {
+          "name": "Sans jeton -> 401",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('401', () => pm.response.to.have.status(401));"
+          ] } }],
+          "request": { "auth": { "type": "noauth" }, "method": "GET", "url": "{{baseUrl}}/api/me" }
+        }
+      ]
+    },
+    {
+      "name": "1 - Inscriptions (F06, F07, RG02, RG03, RG08)",
+      "item": [
+        {
+          "name": "Test 1 - Etudiant s'inscrit a Formation 02",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('201 inscription creee', () => pm.response.to.have.status(201));",
+            "pm.collectionVariables.set('inscriptionCreee', pm.response.json()._id);"
+          ] } }],
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{tokenEtudiant}}", "type": "string" }] },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"formationId\": \"{{formation02}}\"\n}" },
+            "url": "{{baseUrl}}/api/inscriptions"
+          }
+        },
+        {
+          "name": "Test 2 - Doublon -> 409 (T04)",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('409 deja inscrit', () => pm.response.to.have.status(409));"
+          ] } }],
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{tokenEtudiant}}", "type": "string" }] },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"formationId\": \"{{formation02}}\"\n}" },
+            "url": "{{baseUrl}}/api/inscriptions"
+          }
+        },
+        {
+          "name": "Test 3 - Mes inscriptions",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('200 liste', () => { pm.response.to.have.status(200); pm.expect(pm.response.json()).to.be.an('array'); });"
+          ] } }],
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{tokenEtudiant}}", "type": "string" }] },
+            "method": "GET",
+            "url": "{{baseUrl}}/api/inscriptions/moi"
+          }
+        },
+        {
+          "name": "Test 4 - Annuler l'inscription du test 1",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('200 annulee', () => { pm.response.to.have.status(200); pm.expect(pm.response.json().statut).to.eql('annulee'); });"
+          ] } }],
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{tokenEtudiant}}", "type": "string" }] },
+            "method": "PATCH",
+            "url": "{{baseUrl}}/api/inscriptions/{{inscriptionCreee}}/annulation"
+          }
+        },
+        {
+          "name": "Test 5 - Annuler une 2e fois -> 409",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('409 deja annulee', () => pm.response.to.have.status(409));"
+          ] } }],
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{tokenEtudiant}}", "type": "string" }] },
+            "method": "PATCH",
+            "url": "{{baseUrl}}/api/inscriptions/{{inscriptionCreee}}/annulation"
+          }
+        },
+        {
+          "name": "Formateur s'inscrit -> 403",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('403', () => pm.response.to.have.status(403));"
+          ] } }],
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{tokenFormateur}}", "type": "string" }] },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"formationId\": \"{{formation02}}\"\n}" },
+            "url": "{{baseUrl}}/api/inscriptions"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2 - Droits d'acces (T06, UC10)",
+      "item": [
+        {
+          "name": "Test 6 - Etudiant voit l'inscription d'un autre -> 403",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('403', () => pm.response.to.have.status(403));"
+          ] } }],
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{tokenEtudiant}}", "type": "string" }] },
+            "method": "GET",
+            "url": "{{baseUrl}}/api/inscriptions/{{inscriptionAutreEtudiant}}"
+          }
+        },
+        {
+          "name": "Test 7 - Formateur voit les inscrits de SA formation",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('200 inscrits + moyenne', () => { pm.response.to.have.status(200); pm.expect(pm.response.json()).to.have.property('moyenne'); });"
+          ] } }],
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{tokenFormateur}}", "type": "string" }] },
+            "method": "GET",
+            "url": "{{baseUrl}}/api/formations/{{formation01}}/inscrits"
+          }
+        },
+        {
+          "name": "Test 8 - Formateur, formation d'un autre -> 403",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('403', () => pm.response.to.have.status(403));"
+          ] } }],
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{tokenFormateur}}", "type": "string" }] },
+            "method": "GET",
+            "url": "{{baseUrl}}/api/formations/{{formation02}}/inscrits"
+          }
+        }
+      ]
+    },
+    {
+      "name": "3 - Notes (F08, F09, RG04, RG05, T05, T07)",
+      "item": [
+        {
+          "name": "Test 9 - Formateur met 15",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('200 note 15', () => { pm.response.to.have.status(200); pm.expect(pm.response.json().note).to.eql(15); });"
+          ] } }],
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{tokenFormateur}}", "type": "string" }] },
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"note\": 15\n}" },
+            "url": "{{baseUrl}}/api/inscriptions/{{inscriptionEtudiant001F01}}/note"
+          }
+        },
+        {
+          "name": "Test 10a - Note 21 -> 422",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('422', () => pm.response.to.have.status(422));"
+          ] } }],
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{tokenFormateur}}", "type": "string" }] },
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"note\": 21\n}" },
+            "url": "{{baseUrl}}/api/inscriptions/{{inscriptionEtudiant001F01}}/note"
+          }
+        },
+        {
+          "name": "Test 10b - Note -1 -> 422",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('422', () => pm.response.to.have.status(422));"
+          ] } }],
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{tokenFormateur}}", "type": "string" }] },
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"note\": -1\n}" },
+            "url": "{{baseUrl}}/api/inscriptions/{{inscriptionEtudiant001F01}}/note"
+          }
+        },
+        {
+          "name": "Test 11 - Etudiant voit ses notes et sa moyenne",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('200 + moyenneGenerale', () => { pm.response.to.have.status(200); pm.expect(pm.response.json()).to.have.property('moyenneGenerale'); });"
+          ] } }],
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{tokenEtudiant}}", "type": "string" }] },
+            "method": "GET",
+            "url": "{{baseUrl}}/api/notes/moi"
+          }
+        },
+        {
+          "name": "Test 12 - Etudiant se met une note -> 403",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('403', () => pm.response.to.have.status(403));"
+          ] } }],
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{tokenEtudiant}}", "type": "string" }] },
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"note\": 20\n}" },
+            "url": "{{baseUrl}}/api/inscriptions/{{inscriptionEtudiant001F01}}/note"
+          }
+        }
+      ]
+    },
+    {
+      "name": "4 - Suppressions controlees (RG06, RG07, T08)",
+      "item": [
+        {
+          "name": "Test 13 - Admin supprime une formation avec inscriptions -> 409",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('409', () => pm.response.to.have.status(409));"
+          ] } }],
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{tokenAdmin}}", "type": "string" }] },
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/formations/{{formation01}}"
+          }
+        },
+        {
+          "name": "Test 14 - Formateur supprime -> 403",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('403', () => pm.response.to.have.status(403));"
+          ] } }],
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{tokenFormateur}}", "type": "string" }] },
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/formations/{{formation01}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "5 - Comptes (F02)",
+      "item": [
+        {
+          "name": "Test 15 - Admin cree un etudiant",
+          "event": [
+            { "listen": "prerequest", "script": { "exec": [
+              "pm.collectionVariables.set('nouvelEmail', 'etudiant.test' + Date.now() + '@example.test');"
+            ] } },
+            { "listen": "test", "script": { "exec": [
+              "pm.test('201 compte cree', () => pm.response.to.have.status(201));"
+            ] } }
+          ],
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{tokenAdmin}}", "type": "string" }] },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"{{nouvelEmail}}\",\n  \"password\": \"MotDePasse123\",\n  \"role\": \"ROLE_ETUDIANT\",\n  \"nom\": \"Durand\",\n  \"prenom\": \"Lea\",\n  \"niveau\": \"M1\"\n}" },
+            "url": "{{baseUrl}}/api/utilisateurs"
+          }
+        },
+        {
+          "name": "Test 16 - Meme email -> 409",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('409 compte existe deja', () => pm.response.to.have.status(409));"
+          ] } }],
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{tokenAdmin}}", "type": "string" }] },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"{{nouvelEmail}}\",\n  \"password\": \"MotDePasse123\",\n  \"role\": \"ROLE_ETUDIANT\",\n  \"nom\": \"Durand\",\n  \"prenom\": \"Lea\",\n  \"niveau\": \"M1\"\n}" },
+            "url": "{{baseUrl}}/api/utilisateurs"
+          }
+        },
+        {
+          "name": "Mot de passe trop court -> 422",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('422', () => pm.response.to.have.status(422));"
+          ] } }],
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{tokenAdmin}}", "type": "string" }] },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"court@example.test\",\n  \"password\": \"123\",\n  \"role\": \"ROLE_ETUDIANT\",\n  \"nom\": \"a\",\n  \"prenom\": \"b\",\n  \"niveau\": \"L1\"\n}" },
+            "url": "{{baseUrl}}/api/utilisateurs"
+          }
+        },
+        {
+          "name": "Formateur cree un compte -> 403",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('403', () => pm.response.to.have.status(403));"
+          ] } }],
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{tokenFormateur}}", "type": "string" }] },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"pirate@example.test\",\n  \"password\": \"MotDePasse123\",\n  \"role\": \"ROLE_ADMIN\"\n}" },
+            "url": "{{baseUrl}}/api/utilisateurs"
+          }
+        },
+        {
+          "name": "Liste des comptes (admin)",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('200 + total', () => { pm.response.to.have.status(200); pm.expect(pm.response.json()).to.have.property('total'); });"
+          ] } }],
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{tokenAdmin}}", "type": "string" }] },
+            "method": "GET",
+            "url": "{{baseUrl}}/api/utilisateurs?role=ROLE_ETUDIANT&page=1"
+          }
+        }
+      ]
+    },
+    {
+      "name": "6 - Securite",
+      "item": [
+        {
+          "name": "Login sans body -> 400",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('400', () => pm.response.to.have.status(400));"
+          ] } }],
+          "request": { "auth": { "type": "noauth" }, "method": "POST", "url": "{{baseUrl}}/api/login" }
+        },
+        {
+          "name": "Injection NoSQL dans l'email -> 422",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('422', () => pm.response.to.have.status(422));"
+          ] } }],
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{tokenAdmin}}", "type": "string" }] },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": {\"$ne\": \"\"},\n  \"password\": \"MotDePasse123\",\n  \"role\": \"ROLE_ADMIN\"\n}" },
+            "url": "{{baseUrl}}/api/utilisateurs"
+          }
+        }
+      ]
+    },
+    {
+      "name": "7 - Limite d'essais (A LANCER EN DERNIER, bloque admin 1 min)",
+      "item": [
+        {
+          "name": "Test 17 - Mauvais mot de passe (envoyer 6 fois : 401 x5 puis 429)",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('401 ou 429', () => pm.expect(pm.response.code).to.be.oneOf([401, 429]));"
+          ] } }],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"admin@example.test\",\n  \"password\": \"mauvais\"\n}" },
+            "url": "{{baseUrl}}/api/login"
+          }
+        }
+      ]
+    }
+  ]
+}

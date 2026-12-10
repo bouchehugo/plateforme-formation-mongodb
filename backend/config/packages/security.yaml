@@ -1,39 +1,56 @@
 security:
-    # https://symfony.com/doc/current/security.html#registering-the-user-hashing-passwords
+    # Hachage des mots de passe : 'auto' choisit l'algorithme le plus sûr disponible (bcrypt ou argon2).
+    # Les hachages bcrypt "$2y$" créés par database/create_database.py sont vérifiés tels quels.
     password_hashers:
         Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface: 'auto'
 
-    # https://symfony.com/doc/current/security.html#loading-the-user-the-user-provider
+    # Les comptes sont lus dans la collection MongoDB "utilisateurs" (voir src/Security/MongoUserProvider.php).
     providers:
-        users_in_memory: { memory: null }
+        mongo_users:
+            id: App\Security\MongoUserProvider
 
     firewalls:
         dev:
-            # Ensure dev tools and static assets are always allowed
             pattern: ^/(_profiler(/|$)|(_wdt|assets|build)/)
             security: false
-        main:
-            lazy: true
-            provider: users_in_memory
 
-            # Activate different ways to authenticate:
-            # https://symfony.com/doc/current/security.html#the-firewall
+        # Connexion : POST /api/login avec {"email": "...", "password": "..."}
+        # Réponse : {"token": "<JWT>"} si les identifiants sont bons, 401 sinon.
+        login:
+            pattern: ^/api/login$
+            stateless: true
+            provider: mongo_users
+            json_login:
+                check_path: api_login
+                username_path: email
+                password_path: password
+                success_handler: lexik_jwt_authentication.handler.authentication_success
+                failure_handler: lexik_jwt_authentication.handler.authentication_failure
+            # Protection contre le "brute force" : 5 essais ratés par minute pour un même email + IP, puis 429.
+            login_throttling:
+                max_attempts: 5
+                interval: '1 minute'
 
-            # https://symfony.com/doc/current/security/impersonating_user.html
-            # switch_user: true
+        # Toutes les autres routes /api : le JWT envoyé dans l'en-tête
+        # "Authorization: Bearer <jeton>" est vérifié à chaque requête. Pas de session (stateless).
+        api:
+            pattern: ^/api
+            stateless: true
+            provider: mongo_users
+            jwt: ~
 
-    # Note: Only the *first* matching rule is applied
+    # Seule la première règle qui correspond est appliquée : l'ordre compte.
     access_control:
-        # - { path: ^/admin, roles: ROLE_ADMIN }
-        # - { path: ^/profile, roles: ROLE_USER }
+        - { path: ^/api/login$, roles: PUBLIC_ACCESS }
+        - { path: ^/api/health$, roles: PUBLIC_ACCESS }
+        - { path: ^/api, roles: IS_AUTHENTICATED_FULLY }
 
 when@test:
     security:
         password_hashers:
-            # Password hashers are resource-intensive by design to ensure security.
-            # In tests, it's safe to reduce their cost to improve performance.
+            # Hachage volontairement lent en production ; en test on le rend rapide.
             Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface:
                 algorithm: auto
-                cost: 4 # Lowest possible value for bcrypt
-                time_cost: 3 # Lowest possible value for argon
-                memory_cost: 10 # Lowest possible value for argon
+                cost: 4
+                time_cost: 3
+                memory_cost: 10
