@@ -28,8 +28,12 @@ async function chargerFormations() {
         <div class="small">Début ${formatDate(f.dateDebut)} · ${f.nbInscrits} inscrit${f.nbInscrits > 1 ? 's' : ''} · moyenne ${formatNote(f.moyenne)}</div>
       </button>`).join('');
   } catch (erreur) {
-    liste.innerHTML = '<div class="list-group-item text-danger">Impossible de charger vos formations.</div>';
-    afficherErreur(erreur);
+    if (erreur.indisponible) {
+      liste.innerHTML = html`<div class="list-group-item text-body-secondary">${erreur.message}</div>`;
+    } else {
+      liste.innerHTML = '<div class="list-group-item text-danger">Impossible de charger vos formations.</div>';
+      afficherErreur(erreur);
+    }
   }
 }
 
@@ -46,8 +50,8 @@ async function afficherInscrits(formation) {
   zoneInscrits.innerHTML = '<p class="text-body-secondary">Chargement…</p>';
 
   try {
-    const { items } = await api('GET', `/api/formations/${formation.id}/inscriptions`);
-    const actives = items.filter((i) => i.statut === 'active');
+    // GET /api/formations/{id}/inscrits : refusé (403) par l'API si ce formateur n'est pas responsable de la formation.
+    const { inscrits: actives } = await api('GET', `/api/formations/${formation.id}/inscrits`);
     if (!actives.length) {
       zoneInscrits.innerHTML = '<p class="text-body-secondary mb-0">Aucun étudiant inscrit à cette formation.</p>';
       return;
@@ -58,12 +62,12 @@ async function afficherInscrits(formation) {
           <thead><tr><th scope="col">Étudiant</th><th scope="col">Niveau</th><th scope="col" style="width: 13rem">Note / 20</th></tr></thead>
           <tbody>${brut(actives.map((i) => html`
             <tr>
-              <td>${i.etudiant?.prenom} ${i.etudiant?.nom}<br><span class="small text-body-secondary">${i.etudiant?.email}</span></td>
-              <td>${i.etudiant?.niveau}</td>
+              <td>${i.prenom} ${i.nom}<br><span class="small text-body-secondary">${i.email}</span></td>
+              <td>${i.niveau}</td>
               <td>
-                <form class="d-flex gap-2" data-inscription="${i.id}" novalidate>
-                  <label class="visually-hidden" for="note-${i.id}">Note de ${i.etudiant?.prenom} ${i.etudiant?.nom}</label>
-                  <input type="number" class="form-control form-control-sm" id="note-${i.id}" name="note"
+                <form class="d-flex gap-2" data-inscription="${i.inscriptionId}" novalidate>
+                  <label class="visually-hidden" for="note-${i.inscriptionId}">Note de ${i.prenom} ${i.nom}</label>
+                  <input type="number" class="form-control form-control-sm" id="note-${i.inscriptionId}" name="note"
                          min="0" max="20" step="0.25" value="${i.note ?? ''}" inputmode="decimal" style="max-width: 6rem">
                   <button type="submit" class="btn btn-sm btn-outline-primary">Enregistrer</button>
                 </form>
@@ -90,8 +94,8 @@ zoneInscrits.addEventListener('submit', async (e) => {
   const valeur = champ.value.trim();
 
   champ.classList.remove('is-invalid');
-  const note = valeur === '' ? null : Number(valeur);
-  if (note !== null && (Number.isNaN(note) || note < 0 || note > 20)) {
+  const note = Number(valeur);
+  if (valeur === '' || Number.isNaN(note) || note < 0 || note > 20) {
     champ.classList.add('is-invalid');
     notifier('La note doit être comprise entre 0 et 20.', 'error');
     return;
@@ -100,7 +104,7 @@ zoneInscrits.addEventListener('submit', async (e) => {
   await pendant(formulaire.querySelector('[type=submit]'), async () => {
     try {
       await api('PUT', `/api/inscriptions/${formulaire.dataset.inscription}/note`, { note });
-      notifier(note === null ? 'Note retirée.' : `Note enregistrée : ${formatNote(note)}.`);
+      notifier(`Note enregistrée : ${formatNote(note)}.`);
       await chargerFormations();
     } catch (erreur) {
       champ.classList.add('is-invalid');
