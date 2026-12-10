@@ -3,9 +3,14 @@
 Run with: python create_database.py
 Requires: pip install -r requirements.txt
 The script never drops a collection and only writes to DB_NAME.
+
+Option --rafraichir : remplace les données de démonstration déjà présentes (étudiants, formateurs,
+formations et inscriptions du jeu de données) par la version actuelle de jeu_de_donnees.py.
+Les emails, les identifiants, les comptes de connexion et les données ajoutées à la main sont conservés.
 """
 from __future__ import annotations
 
+import argparse
 import hashlib
 import os
 import secrets
@@ -18,6 +23,8 @@ import bcrypt
 from bson import Decimal128, ObjectId
 from pymongo import ASCENDING, MongoClient
 from pymongo.errors import CollectionInvalid
+
+import jeu_de_donnees as jeu
 
 DB_NAME = os.environ.get("MONGODB_DB", "plateforme_formation")
 URI = os.environ.get("MONGODB_URL") or os.environ.get("MONGODB_URI", "mongodb://127.0.0.1:27017")
@@ -136,52 +143,75 @@ def insert_if_missing(coll, data: dict) -> None:
     coll.update_one({"_id": data["_id"]}, {"$setOnInsert": data}, upsert=True)
 
 
-def seed(db) -> None:
+def ecrire(coll, data: dict, rafraichir: bool) -> None:
+    """Insère le document s'il manque. Avec --rafraichir, met aussi à jour ses champs (sauf _id et email)."""
+    if not rafraichir:
+        insert_if_missing(coll, data)
+        return
+    champs = {k: v for k, v in data.items() if k not in ("_id", "email")}
+    sur_insertion = {"email": data["email"]} if "email" in data else {}
+    coll.update_one({"_id": data["_id"]}, {"$set": champs, "$setOnInsert": sur_insertion}, upsert=True)
+
+
+def seed(db, rafraichir: bool = False) -> None:
     now = datetime.now(timezone.utc)
     insert_if_missing(db.administrateurs, {
         "_id": oid("administrateur", 1), "nom": "Administrateur", "prenom": "Demo",
         "email": "admin@example.test", "createdAt": now, "statut": "actif",
     })
-    for i in range(1, 101):
-        insert_if_missing(db.etudiants, {
-            "_id": oid("etudiant", i), "nom": f"Etudiant{i:03d}", "prenom": f"Prenom{i:03d}",
-            "email": f"etudiant{i:03d}@example.test", "niveau": ["L1", "L2", "L3", "M1", "M2"][(i-1)%5],
-            "createdAt": now, "statut": "actif",
-        })
-    for i in range(1, 21):
-        insert_if_missing(db.formateurs, {
-            "_id": oid("formateur", i), "nom": f"Formateur{i:02d}", "prenom": f"Prenom{i:02d}",
-            "email": f"formateur{i:02d}@example.test",
-            "specialite": ["Développement web", "Bases de données", "Cybersécurité", "Gestion de projet"][(i-1)%4],
-            "statut": "actif",
-        })
-    categories = ["Développement", "Base de données", "Cybersécurité", "Gestion de projet", "Design"]
-    for i in range(1, 31):
-        start = now + timedelta(days=30+i)
-        insert_if_missing(db.formations, {
-            "_id": oid("formation", i), "titre": f"Formation {categories[(i-1)%5]} {i:02d}",
-            "description": f"Formation de démonstration numéro {i}.", "categorie": categories[(i-1)%5],
-            "prix": Decimal128(Decimal(50 + i*10)), "dureeHeures": 12 + (i%4)*6,
-            "capaciteMax": 20, "formateurId": oid("formateur", ((i-1)%20)+1),
-            "dateDebut": start, "dateFin": start + timedelta(days=2), "statut": "publiee",
-            "placesOccupees": 0,
-        })
-    # 200 distinct student/course pairs; 180 active, 20 cancelled.
-    for i in range(1, 201):
-        student = ((i-1)%100)+1
-        course = ((i-1)%30)+1
-        active = i <= 180
-        data = {
-            "_id": oid("inscription", i), "etudiantId": oid("etudiant", student),
-            "formationId": oid("formation", course), "dateInscription": now - timedelta(days=i%25),
-            "statut": "active" if active else "annulee",
-        }
-        if active:
-            if i <= 100:
-                data["note"] = float(8 + (i%13))
-        else:
-            data["dateAnnulation"] = now - timedelta(days=i%10)
-        insert_if_missing(db.inscriptions, data)
+
+    # Jeu de données réaliste (voir jeu_de_donnees.py) : noms, formations, calendrier, notes.
+    liste_etudiants = jeu.etudiants(now)
+    for e in liste_etudiants:
+        ecrire(db.etudiants, {
+            "_id": oid("etudiant", e["numero"]), "nom": e["nom"], "prenom": e["prenom"],
+            "email": f"etudiant{e['numero']:03d}@example.test", "niveau": e["niveau"],
+            "createdAt": e["createdAt"], "statut": e["statut"],
+        }, rafraichir)
+
+    liste_formateurs = jeu.formateurs()
+    for f in liste_formateurs:
+        ecrire(db.formateurs, {
+            "_id": oid("formateur", f["numero"]), "nom": f["nom"], "prenom": f["prenom"],
+            "email": f"formateur{f['numero']:02d}@example.test", "specialite": f["specialite"],
+            "statut": f["statut"],
+        }, rafraichir)
+
+    liste_formations = jeu.formations(now, liste_formateurs)
+    for f in liste_formations:
+        ecrire(db.formations, {
+            "_id": oid("formation", f["numero"]), "titre": f["titre"], "description": f["description"],
+            "categorie": f["categorie"], "prix": Decimal128(Decimal(f["prix"])), "dureeHeures": f["dureeHeures"],
+            "capaciteMax": f["capaciteMax"], "formateurId": oid("formateur", f["formateur"]),
+            "dateDebut": f["dateDebut"], "dateFin": f["dateFin"], "statut": f["statut"], "placesOccupees": 0,
+        }, rafraichir)
+
+    ids_inscriptions = [oid("inscription", i) for i in range(1, 201)]
+    if rafraichir:
+        # On remplace les 200 inscriptions du jeu de données (deleteMany), et pas les autres.
+        db.inscriptions.delete_many({"_id": {"$in": ids_inscriptions}})
+    deja_presentes = db.inscriptions.count_documents({"_id": {"$in": ids_inscriptions}})
+    if deja_presentes == 0:
+        # Inscriptions actives ajoutées à la main : on les compte pour ne dépasser ni la capacité ni l'unicité.
+        numero_formation = {oid("formation", f["numero"]): f["numero"] for f in liste_formations}
+        numero_etudiant = {oid("etudiant", e["numero"]): e["numero"] for e in liste_etudiants}
+        places_prises, paires_prises = Counter(), set()
+        for x in db.inscriptions.find({"statut": "active"}, {"etudiantId": 1, "formationId": 1}):
+            if x["formationId"] in numero_formation:
+                places_prises[numero_formation[x["formationId"]]] += 1
+                if x["etudiantId"] in numero_etudiant:
+                    paires_prises.add((numero_etudiant[x["etudiantId"]], numero_formation[x["formationId"]]))
+        liste_inscriptions = jeu.inscriptions(now, liste_formations, liste_etudiants, places_prises, paires_prises)
+        for i, x in enumerate(liste_inscriptions, start=1):
+            data = {
+                "_id": oid("inscription", i), "etudiantId": oid("etudiant", x["etudiant"]),
+                "formationId": oid("formation", x["formation"]), "dateInscription": x["dateInscription"],
+                "statut": x["statut"],
+            }
+            for champ in ("note", "dateAnnulation"):
+                if champ in x:
+                    data[champ] = x[champ]
+            insert_if_missing(db.inscriptions, data)
     active_counts = Counter(x["formationId"] for x in db.inscriptions.find({"statut": "active"}, {"formationId": 1}))
     for formation in db.formations.find({}, {"_id": 1}):
         db.formations.update_one({"_id": formation["_id"]}, {"$set": {"placesOccupees": active_counts[formation["_id"]]}})
@@ -214,12 +244,16 @@ def seed(db) -> None:
 
 
 def main() -> None:
+    parametres = argparse.ArgumentParser(description="Crée et remplit la base MongoDB du projet.")
+    parametres.add_argument("--rafraichir", action="store_true",
+                            help="met à jour les données de démonstration existantes avec le jeu de données actuel")
+    options = parametres.parse_args()
     client = MongoClient(URI, serverSelectionTimeoutMS=5000)
     client.admin.command("ping")
     db = client[DB_NAME]
     ensure_schema(db)
     ensure_indexes(db)
-    seed(db)
+    seed(db, rafraichir=options.rafraichir)
     print("Base créée :", DB_NAME)
     print("Collections :", {name: db[name].count_documents({}) for name in S})
     print("Index :", {name: len(db[name].index_information()) for name in S})
