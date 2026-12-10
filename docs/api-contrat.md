@@ -37,9 +37,28 @@ Les routes de liste acceptent `page` (défaut 1), `parPage` (défaut 20, max 100
 
 Le front affiche `message` dans une alerte, et chaque entrée de `erreurs` sous le champ du formulaire du même nom.
 
-**Important pour les 404** : renvoyer `new JsonResponse(['message' => 'Formation introuvable.'], 404)`.
-Une 404 sans champ `message` (par exemple l'erreur « No route found » de Symfony) est comprise par le
-front comme « route pas encore codée » et, en mode démo `auto`, remplacée par les données de démo.
+**Routes pas encore codées** : `App\EventListener\ApiExceptionListener` ajoute `"routeInconnue": true`
+quand aucune route ne correspond (404) ou qu'elle existe pour une autre méthode HTTP (405). Le front
+comprend alors « route pas encore codée » et, en mode démo `auto`, utilise ses données de démo.
+Les vraies erreurs des contrôleurs (« Formation introuvable. »…) n'ont pas ce champ.
+
+## Écarts entre ce contrat et l'API codée (à harmoniser)
+
+La branche de Ben (fusionnée) a codé ces routes avec un chemin ou un format différent du contrat.
+Tant que l'écart existe, la page concernée reste en démo. Il faut **choisir l'un des deux** :
+adapter la route Symfony au contrat, ou adapter la page du front à la route.
+
+| Fonction | Contrat (attendu par le front) | API codée | Différence |
+|---|---|---|---|
+| S'inscrire / inscrire un étudiant | `POST /api/formations/{id}/inscriptions` | `POST /api/inscriptions` + `{"formationId"}` | chemin |
+| Annuler une inscription | `POST /api/inscriptions/{id}/annulation` | `PATCH` sur le même chemin | méthode |
+| Mes inscriptions et ma moyenne | `GET /api/mes-inscriptions` → `{items, moyenne}` | `GET /api/inscriptions/moi` + `GET /api/notes/moi` | chemin et format |
+| Inscrits d'une formation | `GET /api/formations/{id}/inscriptions` → `{items}` | `GET /api/formations/{id}/inscrits` → `{formation, moyenne, inscrits}` | chemin et format |
+| Utilisateur connecté | `/api/me` avec `nom`, `prenom` | `/api/me` sans `nom` ni `prenom` | le menu affiche l'email à la place |
+| Tous les documents | `"id": "…"` | `"_id": "…"` (`Bson::versJson`) | nom du champ identifiant |
+
+Déjà conformes : `DELETE /api/etudiants/{id}`, `/api/formateurs/{id}`, `/api/formations/{id}`, `PUT /api/inscriptions/{id}/note`, `POST /api/login`.
+En plus du contrat : `/api/utilisateurs` (gestion des comptes), `PATCH /api/formations/{id}/archivage`.
 
 ## Authentification (Étudiant 2)
 
@@ -156,12 +175,13 @@ formation complète, 403 pour une annulation après la date de début ou une not
 
 Réglage `MODE_DEMO` dans `frontend/.env` :
 
-- `auto` (défaut) : le front appelle l'API ; si la route n'existe pas encore (404 sans champ `message`)
+- `auto` (défaut) : le front appelle l'API ; si la route n'existe pas encore (`"routeInconnue": true`)
   ou si l'API est éteinte, il répond avec ses données de démonstration et affiche un badge **Démo** dans le menu ;
 - `on` : toujours les données de démonstration ;
 - `off` : jamais, pour vérifier que l'API répond vraiment.
 
-Comptes de démonstration (mode démo uniquement, mot de passe `demo`) :
+Comptes de démonstration du front (mot de passe `demo`, connexion locale sans l'API : ces comptes
+n'ont pas ce mot de passe dans MongoDB). Avec un autre mot de passe, la connexion passe par la vraie API :
 `admin@example.test`, `formateur01@example.test`, `etudiant001@example.test`.
 
 Les données de démo sont générées dans le navigateur, sur le modèle de `database/create_database.py`.
