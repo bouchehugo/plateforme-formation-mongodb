@@ -14,6 +14,23 @@ python database/verify_database.py
 
 Le script `create_database.py` est relançable. Il crée les **six collections** (`utilisateurs`, `administrateurs`, `etudiants`, `formateurs`, `formations`, `inscriptions`), leurs validateurs et index, puis ajoute les données de démonstration manquantes : 1 administrateur, 100 étudiants, 20 formateurs, 30 formations, 200 inscriptions et trois comptes de rôles différents. Il ne supprime pas les données existantes. `verify_database.py` vérifie les volumes, références, notes, inscriptions actives et capacités.
 
+### Jeu de données réaliste
+
+Les données de démonstration viennent de `jeu_de_donnees.py` : vrais noms d'étudiants et de formateurs,
+30 formations réelles réparties inégalement en 6 catégories (Développement, Base de données,
+Cybersécurité, Data, Gestion de projet, Design), prix selon la durée et le domaine, formations passées
+(notées), en cours et à venir, brouillons et archivées, inscriptions plus ou moins nombreuses selon la
+popularité, annulations et notes variées. Tout est déterministe : relancer le script redonne les mêmes données.
+
+Pour remplacer les anciennes données de démonstration d'une base existante par ce jeu de données :
+
+```powershell
+python database/create_database.py --rafraichir
+```
+
+Les emails, les identifiants, les comptes de connexion et les données ajoutées à la main sont conservés ;
+seules les fiches et les 200 inscriptions du jeu de données sont mises à jour.
+
 Un mot de passe aléatoire commun aux trois comptes de démonstration est écrit sur chaque poste dans `database/demo_credentials.local.txt`. Ce fichier est ignoré par Git. Les adresses de connexion sont `admin@example.test`, `formateur01@example.test` et `etudiant001@example.test`. **Ne poussez jamais le fichier d'identifiants sur GitHub.**
 
 Le script `init.js` reste disponible si seule la création de collections vides via `mongosh` est souhaitée ; pour une installation complète, utilisez `create_database.py`.
