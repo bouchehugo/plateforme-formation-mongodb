@@ -98,6 +98,10 @@ en saisissant `<script>…</script>` comme nom.
 - **Aucune trace technique envoyée au navigateur** : pas de chemin de fichier ni de message interne de
   Symfony ou de MongoDB. Une erreur imprévue donne « Erreur interne du serveur. » et le détail est écrit
   dans les journaux du serveur.
+- **Messages rédigés pour l'utilisateur** : les messages métier ne citent ni route, ni méthode HTTP, ni
+  rôle interne, ni nom de champ (« Archivez-la plutôt avec le bouton « Archiver ». »). En dernier
+  rempart, le front (`api.js`) remplace tout message qui contiendrait du vocabulaire technique par
+  « La demande n'a pas pu aboutir. Réessayez dans quelques instants. ».
 
 ## 8. Secrets et configuration
 
@@ -112,5 +116,5 @@ en saisissant `<script>…</script>` comme nom.
 ## 9. Ce qui pourrait être amélioré
 
 - Jeton de rafraîchissement (refresh token) pour ne pas reconnecter l'utilisateur toutes les heures.
-- Journal des actions sensibles (suppression, changement de rôle) pour garder une trace des modifications.
+- Journal des actions sensibles (suppression, désactivation de compte) pour garder une trace des modifications.
 - En-têtes de sécurité HTTP côté front (Content-Security-Policy), pour bloquer tout script externe.

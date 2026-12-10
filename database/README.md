@@ -1,6 +1,6 @@
 # Base de données MongoDB
 
-Base : `plateforme_formation` sur `mongodb://127.0.0.1:27017`. Les variables `MONGODB_URL` et `MONGODB_DB` permettent de changer ces valeurs. Elles correspondent à celles du backend Symfony.
+Base : `plateforme_formation`, sur le **cluster MongoDB Atlas partagé** par l'équipe. Sans variable, les scripts visent `mongodb://127.0.0.1:27017` (MongoDB local, en secours) ; les variables `MONGODB_URL` et `MONGODB_DB` permettent de viser Atlas. Elles correspondent à celles du backend Symfony (`backend/.env.local`).
 
 ## Recréer la base sur chaque poste
 
@@ -51,4 +51,4 @@ Pour le rapport, le [benchmark des index](../docs/index-et-performances.md) comp
 
 Le [modèle détaillé](../docs/modele-donnees.md) et le [diagramme](../docs/diagrammes/diagramme_bdd_mongodb.png) documentent les champs et références. Les emails sont uniques dans chaque collection concernée. L'index unique partiel des inscriptions interdit deux inscriptions **actives** pour le même étudiant et la même formation ; une inscription annulée reste dans l'historique.
 
-MongoDB ne vérifie pas les références entre collections : le backend Symfony doit contrôler l'existence des documents et les autorisations. L'écriture du compteur `placesOccupees` et de l'inscription doit être atomique dans une transaction MongoDB pour garantir la dernière place en cas de concurrence. Une transaction requiert un replica set ; un serveur autonome local ne fournit pas cette garantie.
+MongoDB ne vérifie pas les références entre collections : le backend Symfony contrôle l'existence des documents et les autorisations. Pour garantir la dernière place en cas de concurrence, la réservation de la place (`placesOccupees` incrémenté seulement s'il reste de la place) et la création de l'inscription se font dans une **transaction MongoDB** : Atlas est un replica set, donc les transactions y sont disponibles. Sur un serveur local autonome, sans transaction, l'API rend la place si la création de l'inscription échoue.

@@ -23,8 +23,10 @@ Les identifiants et références sont des `ObjectId`, les dates des dates BSON e
 - Index unique partiel sur `(etudiantId, formationId)` pour les inscriptions au statut `active`.
 - Index de recherche sur `(categorie, statut, dateDebut)` et `formateurId` pour les formations ; `(formationId, statut)` et `(etudiantId, statut)` pour les inscriptions.
 
-## Règles à appliquer dans Symfony
+## Règles appliquées dans Symfony
 
-MongoDB n'impose pas de clés étrangères. L'application doit vérifier les références, le rôle et la propriété des données, les dates, le prix, les règles d'annulation et d'archivage. La capacité maximale exige une réservation atomique du compteur et la création de l'inscription dans une transaction sur un replica set. Le serveur MongoDB local autonome utilisé pour les données de démonstration ne fournit pas cette transaction.
+MongoDB n'impose pas de clés étrangères. L'API vérifie donc les références, le rôle et la propriété des données, les dates, le prix, les règles d'annulation et d'archivage.
+
+La capacité maximale est garantie par une **réservation atomique** de la place : `findOneAndUpdate` n'incrémente `placesOccupees` que si `placesOccupees < capaciteMax`, que la formation est publiée et qu'elle n'a pas commencé. La création de l'inscription suit, **dans une transaction** : la base de l'équipe est un cluster MongoDB Atlas, donc un replica set, et la réservation et l'inscription réussissent ou échouent ensemble. Sur un serveur local autonome, sans transaction possible, l'API rend la place (`$inc: -1`) si la création de l'inscription échoue. L'annulation suit le même principe : statut `annulee` et place rendue dans la même transaction.
 
 La [source Mermaid du diagramme](diagrammes/modele_mongodb.mmd) et les [scripts reproductibles](../database/README.md) sont versionnés avec le projet.

@@ -26,15 +26,17 @@ Navigateur ──> frontend/ (Node.js + Express, port 3000)
                backend/ (API REST Symfony 7.4, port 8000)
                   │  bibliothèque officielle mongodb/mongodb
                   ▼
-               MongoDB (port 27017, base plateforme_formation)
+               MongoDB Atlas (cluster partagé, base plateforme_formation)
 ```
 
 - **Back** : Symfony ne renvoie que du JSON. Les requêtes MongoDB (`find`, `insertOne`,
   `updateMany`, `aggregate`...) sont écrites directement dans les classes de `backend/src/Repository/`,
   sans ODM, pour pouvoir les montrer et les expliquer au jury.
 - **Front** : Node.js sert les pages de `frontend/public/`. Le JavaScript de chaque page appelle l'API.
-- **Base** : un cluster **MongoDB Atlas partagé** par l'équipe, créé et rempli par le script Python
-  reproductible de `database/` ; `init.js` reste disponible pour créer seulement les collections vides.
+- **Base** : un cluster **MongoDB Atlas partagé** par l'équipe (replica set, donc transactions
+  disponibles), créé et rempli par le script Python reproductible de `database/` ; `init.js` reste
+  disponible pour créer seulement les collections vides. Un MongoDB local reste possible en secours,
+  sans internet.
 
 ## Structure du dépôt
 
@@ -64,10 +66,11 @@ docs/               cahier des charges, diagrammes, modèle de données, rapport
 | Composer | 2.x | `composer --version` |
 | Symfony CLI (conseillé) | 5.x | `symfony version` |
 | Node.js | 22.9 ou plus | `node -v` |
-| MongoDB Community Server | 8 ou plus | service Windows « MongoDB » démarré |
 | Python | 3.10 ou plus | `python --version` |
+| MongoDB Community Server (facultatif, secours hors ligne) | 8 ou plus | service Windows « MongoDB » démarré |
 
-MongoDB s'installe avec winget :
+La base de l'équipe est sur MongoDB Atlas : aucun serveur MongoDB local n'est nécessaire. Pour travailler
+sans internet, MongoDB s'installe avec winget :
 
 ```powershell
 winget install --id MongoDB.Server -e
@@ -131,8 +134,8 @@ Ensuite, chaque membre :
 
    Les guillemets sont obligatoires (l'adresse contient des `&`). Si le mot de passe contient des
    caractères spéciaux (`@`, `:`, `/`, `#`…), les encoder (`@` → `%40`) ou changer de mot de passe.
-4. relance le serveur Symfony : la page d'accueil doit afficher **Base MongoDB : Connectée** avec
-   les données communes (100 étudiants, 20 formateurs…).
+4. relance le serveur Symfony : la page d'accueil doit afficher **Service disponible** et les chiffres
+   de la base commune (une centaine d'étudiants, 20 formateurs…).
 
 Pour lancer les scripts Python sur Atlas plutôt qu'en local, définir la variable avant :
 `$env:MONGODB_URL = "mongodb+srv://…"` puis `python database/verify_database.py`.
@@ -158,10 +161,10 @@ Front Node.js (terminal 2) :
 cd frontend; npm run dev
 ```
 
-Ouvrir <http://localhost:3000>. La page d'accueil doit afficher **API Symfony : En ligne** et
-**Base MongoDB : Connectée**, avec le nombre de documents de chaque collection.
+Ouvrir <http://localhost:3000>. La page d'accueil « MonCampus en chiffres » doit afficher
+**Service disponible** et quatre compteurs : étudiants, formateurs, formations et inscriptions.
 
-Vérifier l'API seule : <http://127.0.0.1:8000/api/health>.
+Vérifier l'API seule : <http://127.0.0.1:8000/api/health> (état de l'API, de la base et nombre de documents par collection).
 
 ### Réglages locaux
 
@@ -208,20 +211,25 @@ Le sujet note la régularité des commits, la participation des trois membres, l
   Exemples : `feature/modele-donnees`, `feature/seed`, `feature/auth-jwt`, `feature/crud-etudiants`, `feature/dashboard`.
 - `docs/<sujet>` : pour la documentation (cahier des charges, diagrammes).
 
-**Branches déjà créées**
+**Branches du projet** (toutes conservées, pour montrer le travail de chacun)
 
-| Branche | Pour | Qui |
+| Branche | Contenu | Qui |
 |---|---|---|
-| `docs/cahier-des-charges` | Le cahier des charges, le diagramme des cas d'utilisation et les premiers diagrammes du modèle de données. Les fichiers vont dans `docs/` (voir `docs/README.md`). Une fois terminé, ouvrir une Pull Request vers `develop`. | Val et Ben |
+| `main` | Version finale rendue, fusionnée depuis `develop` après la campagne de tests | Équipe |
+| `develop` | Intégration de toutes les fonctionnalités | Équipe |
+| `docs/cahier-des-charges` | Cahier des charges, diagrammes UML et modèle de données | Valentin et Ben |
+| `MongoDB` | Modèle MongoDB, peuplement, CRUD, agrégations, index et performances | Valentin |
+| `Ben` | Authentification JWT, rôles, règles de gestion, sécurité de l'API | Ben |
+| `feature/…`, `docs/…` | Interfaces, tableau de bord, données réalistes, corrections issues des tests, documentation | Hugo |
 
-Pour la récupérer :
+Pour consulter une branche :
 
 ```powershell
 git fetch
 ```
 
 ```powershell
-git switch docs/cahier-des-charges
+git switch MongoDB
 ```
 
 **Cycle d'une fonctionnalité**
@@ -273,7 +281,7 @@ Types : `feat` (fonctionnalité), `fix` (correction), `docs`, `style` (CSS, mise
 | Authentification, rôles, accès | `backend/config/packages/security.yaml`, `backend/src/Security/` |
 | Index, données de test, requêtes de démo | `database/` |
 | Une page du site | `frontend/public/xxx.html` + `frontend/public/js/pages/xxx.js` (voir [`frontend/README.md`](frontend/README.md)) |
-| Les routes attendues par le front | [`docs/api-contrat.md`](docs/api-contrat.md) |
+| Le contrat de l'API (routes, formats, erreurs) | [`docs/api-contrat.md`](docs/api-contrat.md) |
 | Les styles communs | `frontend/public/css/style.css` |
 
 Exemple minimal de repository :
@@ -318,9 +326,10 @@ depuis la page **Comptes** du site, ou réactiver un compte désactivé.
 
 | Symptôme | Cause probable |
 |---|---|
-| Accueil : « Impossible de joindre l'API » | Le serveur Symfony n'est pas lancé sur le port 8000 |
-| Accueil : « Base MongoDB : Erreur » avec Atlas | Votre IP n'est pas autorisée (Atlas > Network Access), pas d'internet, ou adresse incorrecte dans `backend/.env.local` |
+| Accueil : « Service indisponible » | Le serveur Symfony n'est pas lancé sur le port 8000, ou la base est injoignable : ouvrir <http://127.0.0.1:8000/api/health> pour savoir lequel |
+| `/api/health` : base en erreur avec Atlas | Votre IP n'est pas autorisée (Atlas > Network Access), pas d'internet, ou adresse incorrecte dans `backend/.env.local` |
 | `bad auth : authentication failed` | Mauvais utilisateur ou mot de passe Atlas (Atlas > Database Access), ou caractère spécial non encodé |
-| Accueil : « Base MongoDB : Erreur » en local | Le service MongoDB est arrêté : `services.msc` > MongoDB > Démarrer |
+| `/api/health` : base en erreur en local | Le service MongoDB est arrêté : `services.msc` > MongoDB > Démarrer |
+| Connexion : « Email ou mot de passe incorrect » avec le bon mot de passe | Compte désactivé (page **Comptes**), ou plus de 5 essais en une minute : patienter |
 | `Class "MongoDB\Client" not found` ou `ext-mongodb` manquant | Extension PHP mongodb absente : voir l'étape 1 |
 | `mongosh` introuvable | Rouvrir le terminal après l'installation (le PATH est mis à jour) |

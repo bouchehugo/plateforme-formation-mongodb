@@ -1,11 +1,9 @@
 # Contrat d'API entre le front Node.js et l'API Symfony
 
 Ce document liste les routes que le front appelle, avec le format exact des requêtes et des réponses.
-Le front est écrit pour ce contrat : si une route le respecte, la page correspondante fonctionne sans
-autre modification.
-
-Les routes marquées **À coder** dans « État des routes » ne sont pas encore dans Symfony : les coder en
-suivant ce document suffit pour que la page correspondante fonctionne.
+Il a servi de contrat entre l'interface (Étudiant 3) et l'API (Étudiants 1 et 2) : le front a été écrit
+pour ce contrat, et chaque route a été codée en le respectant. Dans la version finale, **toutes les
+routes sont codées et branchées**.
 
 ## Règles générales
 
@@ -35,17 +33,19 @@ Les routes de liste acceptent `page` (défaut 1), `parPage` (défaut 20, max 100
 | 409 | Règle de gestion : doublon, capacité atteinte, formation avec inscriptions… | `{ "message": "..." }` |
 
 Le front affiche `message` dans une alerte, et chaque entrée de `erreurs` sous le champ du formulaire du même nom.
+Les messages sont rédigés pour l'utilisateur, sans vocabulaire technique (pas de route, de méthode HTTP,
+de rôle interne ni de nom de champ). Par sécurité, le front remplace tout message qui en contiendrait
+malgré tout par « La demande n'a pas pu aboutir. Réessayez dans quelques instants. ».
 
-**Routes pas encore codées** : `App\EventListener\ApiExceptionListener` ajoute `"routeInconnue": true`
+**Route inexistante** : `App\EventListener\ApiExceptionListener` ajoute `"routeInconnue": true`
 quand aucune route ne correspond (404) ou qu'elle existe pour une autre méthode HTTP (405). Le front
-affiche alors « Pas encore disponible » au lieu d'une erreur.
+affiche alors « Cette fonctionnalité n'est pas encore disponible. » au lieu d'une erreur technique.
+Ce mécanisme a servi pendant le développement ; dans la version finale, aucune page n'y fait appel.
 Les vraies erreurs des contrôleurs (« Formation introuvable. »…) n'ont pas ce champ.
 
 ## État des routes
 
 Le front n'a **pas de mode démo** : il n'affiche que les vraies données de la base MongoDB Atlas.
-Une page dont la route n'est pas encore codée affiche « Pas encore disponible : la route … n'est pas
-encore codée dans l'API », et fonctionne dès que la route existe, en respectant ce contrat.
 
 | Fonction | Route | État |
 |---|---|---|
@@ -67,6 +67,7 @@ encore codée dans l'API », et fonctionne dès que la route existe, en respecta
 
 Les réponses de l'API utilisent `_id` pour l'identifiant : le front ajoute automatiquement `id` (même valeur).
 `/api/me` renvoie `nom` et `prenom` depuis le profil lié, ou `null` si le profil est introuvable.
+
 ## Authentification (Étudiant 2)
 
 | Méthode | Route | Accès | Corps / réponse |
@@ -127,7 +128,8 @@ Une formation :
 ```
 
 `formateur` vient d'un `$lookup`. `inscrit` n'est renvoyé qu'à un étudiant : il vaut `true` s'il a une
-inscription active à cette formation. Un étudiant ne voit que les formations `publiee`.
+inscription active à cette formation. Dans le catalogue, un étudiant ne voit que les formations
+`publiee` qui n'ont pas encore commencé, c'est-à-dire celles où il peut s'inscrire.
 POST / PUT reçoivent les champs de la formation, avec `formateurId` au lieu de `formateur`.
 Les dates de saisie sont au format `AAAA-MM-JJ`. Le serveur refuse une date de fin antérieure à la date de début et une capacité inférieure au nombre de places déjà occupées (409).
 
