@@ -4,14 +4,17 @@ namespace App\Controller;
 
 use App\Dto\DemandeInscription;
 use App\Dto\SaisieNote;
+use App\Repository\InscriptionRepository;
 use App\Security\Utilisateur;
 use App\Security\Voter\InscriptionVoter;
 use App\Service\InscriptionService;
 use App\Service\NoteService;
 use App\Util\Bson;
+use App\Util\ListeMongo;
 use MongoDB\BSON\ObjectId;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
@@ -33,7 +36,15 @@ final class InscriptionController
         private readonly InscriptionService $inscriptions,
         private readonly NoteService $notes,
         private readonly Security $securite,
+        private readonly InscriptionRepository $repository,
     ) {
+    }
+
+    #[Route('', name: 'api_inscriptions_lister', methods: ['GET'])]
+    #[IsGranted('ROLE_ADMIN')]
+    public function lister(Request $request): JsonResponse
+    {
+        return new JsonResponse($this->repository->lister(new ListeMongo($request, 'desc')));
     }
 
     /**

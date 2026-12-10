@@ -2,6 +2,9 @@
 
 namespace App\Controller;
 
+use App\Repository\AdministrateurRepository;
+use App\Repository\EtudiantRepository;
+use App\Repository\FormateurRepository;
 use App\Security\Utilisateur;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\Routing\Attribute\Route;
@@ -33,14 +36,29 @@ final class AuthController
 
     /** Renvoie l'utilisateur connecté : le front l'appelle pour connaître son rôle et son profil. */
     #[Route('/api/me', name: 'api_me', methods: ['GET'])]
-    public function me(#[CurrentUser] Utilisateur $utilisateur): JsonResponse
-    {
+    public function me(
+        #[CurrentUser] Utilisateur $utilisateur,
+        AdministrateurRepository $administrateurs,
+        FormateurRepository $formateurs,
+        EtudiantRepository $etudiants,
+    ): JsonResponse {
+        $profils = match ($utilisateur->getTypeProfil()) {
+            'admin' => $administrateurs,
+            'formateur' => $formateurs,
+            'etudiant' => $etudiants,
+            default => null,
+        };
+        $id = $utilisateur->getProfilObjectId();
+        $profil = $id === null ? null : $profils?->trouver($id);
+
         return new JsonResponse([
             'id' => $utilisateur->getId(),
             'email' => $utilisateur->getEmail(),
             'roles' => $utilisateur->getRoles(),
             'typeProfil' => $utilisateur->getTypeProfil(),
             'profilId' => $utilisateur->getProfilId(),
+            'nom' => $profil['nom'] ?? null,
+            'prenom' => $profil['prenom'] ?? null,
         ]);
     }
 }
