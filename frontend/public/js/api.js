@@ -30,11 +30,21 @@ function normaliserIds(valeur) {
   return valeur;
 }
 
+/**
+ * Filet de sécurité : un message qui contiendrait du vocabulaire technique (route, méthode HTTP, accolades,
+ * rôle interne, format de données…) n'est jamais montré tel quel à l'utilisateur.
+ */
+const MESSAGE_GENERIQUE = 'La demande n’a pas pu aboutir. Réessayez dans quelques instants.';
+function messageLisible(message) {
+  const technique = /\/api\/|\b(GET|POST|PUT|PATCH|DELETE)\b|[{}<>]|ROLE_|JSON|Content-Type|Exception|\b\w+Id\b|_id\b/;
+  return !message || technique.test(message) ? MESSAGE_GENERIQUE : message;
+}
+
 /** L'API renvoie les erreurs de champ en tableaux ({"email": ["...", "..."]}) : on les met bout à bout. */
 function erreursDeChamps(erreurs) {
   const resultat = {};
   for (const [champ, messages] of Object.entries(erreurs ?? {})) {
-    resultat[champ] = Array.isArray(messages) ? messages.join(' ') : String(messages);
+    resultat[champ] = messageLisible(Array.isArray(messages) ? messages.join(' ') : String(messages));
   }
   return resultat;
 }
@@ -78,7 +88,7 @@ export async function api(methode, chemin, corps) {
   }
 
   if (!reponse.ok) {
-    throw new ErreurApi(reponse.status, data?.message || 'Une erreur est survenue. Réessayez dans quelques instants.', erreursDeChamps(data?.erreurs));
+    throw new ErreurApi(reponse.status, messageLisible(data?.message), erreursDeChamps(data?.erreurs));
   }
   return normaliserIds(data);
 }
