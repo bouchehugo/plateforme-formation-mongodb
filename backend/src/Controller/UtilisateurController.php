@@ -41,7 +41,7 @@ final class UtilisateurController
         $role = $requete->query->get('role');
         $statut = $requete->query->get('statut');
         if ($role !== null && !in_array($role, CreationCompte::ROLES, true)) {
-            throw new UnprocessableEntityHttpException('Rôle inconnu : ROLE_ADMIN, ROLE_FORMATEUR ou ROLE_ETUDIANT.');
+            throw new UnprocessableEntityHttpException('Rôle inconnu : administrateur, formateur ou étudiant.');
         }
         if ($statut !== null && !in_array($statut, ['actif', 'inactif'], true)) {
             throw new UnprocessableEntityHttpException('Statut inconnu : actif ou inactif.');

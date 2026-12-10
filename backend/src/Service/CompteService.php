@@ -209,8 +209,11 @@ final class CompteService
             $manquants[] = 'specialite';
         }
         if ($manquants !== []) {
+            // Libellés lisibles pour l'utilisateur (pas les noms techniques des champs).
+            $libelles = ['nom' => 'nom', 'prenom' => 'prénom', 'niveau' => 'niveau', 'specialite' => 'spécialité'];
             throw new RegleMetierException(
-                'Aucun profil n\'existe avec cet email : champs obligatoires pour le créer : ' . implode(', ', $manquants) . '.',
+                'Aucune fiche n\'existe encore avec cet email : renseignez aussi '
+                . implode(', ', array_map(static fn (string $champ): string => $libelles[$champ], $manquants)) . '.',
                 422,
             );
         }

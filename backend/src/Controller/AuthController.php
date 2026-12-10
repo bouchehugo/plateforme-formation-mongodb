@@ -30,7 +30,7 @@ final class AuthController
     {
         return new JsonResponse([
             'code' => 400,
-            'message' => 'Envoyez un body JSON : {"email": "...", "password": "..."} avec l\'en-tête Content-Type: application/json.',
+            'message' => 'Saisissez votre email et votre mot de passe.',
         ], 400);
     }
 

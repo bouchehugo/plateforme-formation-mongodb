@@ -28,7 +28,7 @@ final class SuppressionService
         $nombre = $this->db->selectCollection('inscriptions')->countDocuments(['formationId' => $id]);
         if ($nombre > 0) {
             throw new RegleMetierException(
-                "Suppression impossible : cette formation a {$nombre} inscription(s). Archivez-la plutôt (PATCH /api/formations/{id}/archivage).",
+                "Suppression impossible : cette formation a {$nombre} inscription(s). Archivez-la plutôt avec le bouton « Archiver ».",
             );
         }
 

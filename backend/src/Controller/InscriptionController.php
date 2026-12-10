@@ -61,7 +61,7 @@ final class InscriptionController
 
         if ($utilisateur->estAdmin()) {
             $etudiantId = Bson::objectId($demande->etudiantId)
-                ?? throw new UnprocessableEntityHttpException("L'administrateur doit préciser etudiantId.");
+                ?? throw new UnprocessableEntityHttpException("Choisissez l'étudiant à inscrire.");
         } else {
             // Un étudiant s'inscrit toujours LUI-MÊME : on prend son profil, jamais un id envoyé dans le JSON.
             $etudiantId = $utilisateur->getProfilObjectId() ?? throw new AccessDeniedException();
