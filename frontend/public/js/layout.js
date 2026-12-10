@@ -47,7 +47,7 @@ function afficherEntete(utilisateur) {
     <nav class="navbar navbar-expand-xl entete" aria-label="Navigation principale">
       <div class="container">
         <a class="navbar-brand" href="${utilisateur ? pageAccueilDuRole(role) : '/'}">
-          <img src="/img/logo-mark.svg" alt="" width="34" height="34">
+          <img src="/img/logo-mark.svg" alt="" width="30" height="30">
           <span>Mon<span class="marque-campus">Campus</span></span>
         </a>
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu-principal"
@@ -56,7 +56,7 @@ function afficherEntete(utilisateur) {
         </button>
         <div class="collapse navbar-collapse" id="menu-principal">
           <ul class="navbar-nav me-auto">${brut(liens.join(''))}</ul>
-          <div class="d-flex flex-column flex-xl-row align-items-xl-center gap-2 py-2 py-xl-0">
+          <div class="d-flex flex-column flex-xl-row align-items-xl-center gap-2 py-2 py-xl-0 ms-xl-3">
             ${brut(droite)}
           </div>
         </div>

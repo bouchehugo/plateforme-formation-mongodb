@@ -29,7 +29,7 @@ final class CreationCompte
         public readonly string $password = '',
 
         #[Assert\NotBlank(message: 'Le rôle est obligatoire.')]
-        #[Assert\Choice(choices: self::ROLES, message: 'Rôle inconnu : ROLE_ADMIN, ROLE_FORMATEUR ou ROLE_ETUDIANT.')]
+        #[Assert\Choice(choices: self::ROLES, message: 'Rôle inconnu : administrateur, formateur ou étudiant.')]
         public readonly string $role = '',
 
         #[Assert\Length(max: 100)]

@@ -7,6 +7,7 @@ use App\Util\Bson;
 use App\Util\ListeMongo;
 use MongoDB\BSON\Decimal128;
 use MongoDB\BSON\ObjectId;
+use MongoDB\BSON\UTCDateTime;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 
 final class FormationRepository extends AbstractMongoRepository
@@ -37,7 +38,8 @@ final class FormationRepository extends AbstractMongoRepository
             $filtre['prix'] = $prix;
         }
         if ($estEtudiant) {
-            $publiees = ['statut' => 'publiee'];
+            // L'étudiant ne voit que les formations publiées qui n'ont pas encore commencé (celles où il peut s'inscrire).
+            $publiees = self::ouvertesAuxEtudiants();
             $filtre = $filtre === [] ? $publiees : ['$and' => [$publiees, $filtre]];
         }
 
@@ -48,9 +50,15 @@ final class FormationRepository extends AbstractMongoRepository
         return $this->paginerAggregation($pipeline, $tri, $liste, $this->details($estEtudiant, $etudiantId));
     }
 
+    /** Formations visibles dans le catalogue étudiant : publiées et à venir. */
+    private static function ouvertesAuxEtudiants(): array
+    {
+        return ['statut' => 'publiee', 'dateDebut' => ['$gt' => new UTCDateTime()]];
+    }
+
     public function categories(bool $estEtudiant): array
     {
-        $categories = $this->collection->distinct('categorie', $estEtudiant ? ['statut' => 'publiee'] : []);
+        $categories = $this->collection->distinct('categorie', $estEtudiant ? self::ouvertesAuxEtudiants() : []);
         sort($categories, SORT_NATURAL | SORT_FLAG_CASE);
 
         return $categories;
