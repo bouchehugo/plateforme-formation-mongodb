@@ -57,7 +57,7 @@ export async function api(methode, chemin, corps) {
       body: corps !== undefined ? JSON.stringify(corps) : undefined,
     });
   } catch {
-    throw new ErreurApi(0, `Impossible de joindre l'API sur ${apiUrl}. Le serveur Symfony est-il lancé ?`);
+    throw new ErreurApi(0, 'Le service est momentanément indisponible. Réessayez dans quelques instants.');
   }
 
   const estJson = (reponse.headers.get('Content-Type') || '').includes('json');
@@ -74,11 +74,11 @@ export async function api(methode, chemin, corps) {
   // Route pas encore codée dans l'API : signalée par "routeInconnue" (voir ApiExceptionListener).
   if (data?.routeInconnue === true) {
     throw new ErreurApi(reponse.status,
-      `Pas encore disponible : la route ${methode} ${chemin.split('?')[0]} n'est pas encore codée dans l'API.`, {}, true);
+      'Cette fonctionnalité n’est pas encore disponible.', {}, true);
   }
 
   if (!reponse.ok) {
-    throw new ErreurApi(reponse.status, data?.message || `Erreur ${reponse.status}`, erreursDeChamps(data?.erreurs));
+    throw new ErreurApi(reponse.status, data?.message || 'Une erreur est survenue. Réessayez dans quelques instants.', erreursDeChamps(data?.erreurs));
   }
   return normaliserIds(data);
 }

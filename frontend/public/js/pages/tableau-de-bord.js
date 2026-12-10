@@ -90,7 +90,7 @@ try {
     // Les pipelines d'agrégation des statistiques ne sont pas encore codés dans l'API.
     document.getElementById('chiffres').innerHTML = html`<div class="col-12"><div class="alert alert-secondary mb-0">${e.message}</div></div>`;
     document.querySelectorAll('.zone-graphique').forEach((zone) => {
-      zone.innerHTML = '<p class="text-body-secondary small mb-0">En attente de la route /api/statistiques.</p>';
+      zone.innerHTML = '<p class="text-body-secondary small mb-0">Statistiques indisponibles pour le moment.</p>';
       zone.style.minHeight = 'auto';
       zone.style.height = 'auto';
     });
