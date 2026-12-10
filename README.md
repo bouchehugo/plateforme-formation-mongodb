@@ -298,7 +298,21 @@ données avec `textContent` ou le gabarit `` html`...` `` de `public/js/ui.js`, 
 
 ## Comptes de démonstration
 
-Après `python database/create_database.py`, lire le mot de passe généré dans `database/demo_credentials.local.txt` (fichier local exclu de Git). Les trois emails sont `admin@example.test`, `formateur01@example.test` et `etudiant001@example.test`.
+Tous les comptes sont dans la base Atlas commune. Il n'y a pas de mode démo : on se connecte avec
+de vrais comptes, et chaque page lit et écrit les vraies données.
+
+| Rôle | Email | Mot de passe |
+|---|---|---|
+| Administrateur | `admin@example.test` | dans `database/demo_credentials.local.txt` (créé par `create_database.py`) |
+| Formateur | `formateur01@example.test` | idem |
+| Étudiant | `etudiant001@example.test` | idem |
+| Administrateur (tests du front) | `hugo.admin@moncampus.test` | dans `database/comptes-test.local.txt` |
+| Formateur (tests du front) | `formateur02@example.test` | idem |
+| Étudiant (tests du front) | `etudiant002@example.test` | idem |
+
+Les mots de passe ne sont **jamais** dans Git (fichiers `*.local.txt` ignorés) : demandez-les à la
+personne qui a créé les comptes, par message privé. Un administrateur peut aussi créer un compte
+depuis la page **Comptes** du site, ou réactiver un compte désactivé.
 
 ## Dépannage
 

@@ -27,8 +27,8 @@ Pour changer une couleur partout, modifier uniquement sa variable `--mc-*`.
 ## Pages
 
 Le front n'affiche que les **vraies données** de la base MongoDB Atlas (pas de mode démo).
-Quand la route d'une page n'est pas encore codée dans l'API, la page affiche « Pas encore disponible »
-avec le nom de la route ; elle fonctionne dès que la route existe (voir l'état dans `docs/api-contrat.md`).
+Toutes les pages sont branchées sur l'API (état des routes dans `docs/api-contrat.md`). Si une route
+manquait, la page afficherait « Pas encore disponible » avec le nom de la route, au lieu d'une erreur.
 
 | Page | Rôle | Ce qu'on y fait | Routes API | État |
 |---|---|---|---|---|
@@ -36,12 +36,12 @@ avec le nom de la route ; elle fonctionne dès que la route existe (voir l'état
 | `/connexion` | public | Connexion, redirection selon le rôle | `POST /api/login`, `/api/me` | ✅ |
 | `/comptes` | admin | Comptes de connexion : liste, recherche, création, activation, suppression | `/api/utilisateurs` | ✅ |
 | `/mes-inscriptions` | étudiant | Ses inscriptions, ses notes, sa moyenne, annulation avant le début | `/api/inscriptions/moi`, `/api/notes/moi`, `PATCH …/annulation` | ✅ |
-| `/formations` | tous | Catalogue, fiche ; étudiant : s'inscrire ; admin : CRUD, inscrits, inscrire, annuler | `/api/formations`, `POST /api/inscriptions`, `/api/formations/{id}/inscrits` | Liste à coder |
-| `/espace-formateur` | formateur | Ses formations, leurs inscrits, saisie des notes (0 à 20) | `/api/formateur/formations`, `/inscrits`, `PUT …/note` | Liste à coder |
-| `/etudiants` | admin | Liste, recherche, filtres, ajout, modification, suppression | `/api/etudiants` | Liste à coder |
-| `/formateurs` | admin | Liste, recherche, ajout, modification, suppression | `/api/formateurs` | Liste à coder |
-| `/inscriptions` | admin | Toutes les inscriptions, filtre statut, annulation | `GET /api/inscriptions` | À coder |
-| `/tableau-de-bord` | admin | Chiffres clés, 3 graphiques, top 5 formations et étudiants | `/api/statistiques` | À coder |
+| `/formations` | tous | Catalogue, fiche ; étudiant : s'inscrire ; admin : CRUD, inscrits, inscrire, annuler | `/api/formations`, `POST /api/inscriptions`, `/api/formations/{id}/inscrits` | ✅ |
+| `/espace-formateur` | formateur | Ses formations, leurs inscrits, saisie des notes (0 à 20) | `/api/formateur/formations`, `/inscrits`, `PUT …/note` | ✅ |
+| `/etudiants` | admin | Liste, recherche, filtres, ajout, modification, suppression | `/api/etudiants` | ✅ |
+| `/formateurs` | admin | Liste, recherche, ajout, modification, suppression | `/api/formateurs` | ✅ |
+| `/inscriptions` | admin | Toutes les inscriptions, filtre statut, annulation | `GET /api/inscriptions` | ✅ |
+| `/tableau-de-bord` | admin | Chiffres clés, 3 graphiques, top 5 formations et étudiants | `/api/statistiques` | ✅ |
 
 Une page réservée à un rôle renvoie les autres vers leur propre espace.
 ## Organisation du code
