@@ -30,6 +30,8 @@ Base locale : se connecter avec `mongodb://127.0.0.1:27017`. Ouvrir ensuite la b
 
 ## Modèle et limites
 
+Pour le rapport, le [benchmark des index](../docs/index-et-performances.md) compare les plans `COLLSCAN` et `IXSCAN` et fournit une démonstration isolée de `updateMany` et `deleteMany`.
+
 Le [modèle détaillé](../docs/modele-donnees.md) et le [diagramme](../docs/diagrammes/diagramme_bdd_mongodb.png) documentent les champs et références. Les emails sont uniques dans chaque collection concernée. L'index unique partiel des inscriptions interdit deux inscriptions **actives** pour le même étudiant et la même formation ; une inscription annulée reste dans l'historique.
 
 MongoDB ne vérifie pas les références entre collections : le backend Symfony doit contrôler l'existence des documents et les autorisations. L'écriture du compteur `placesOccupees` et de l'inscription doit être atomique dans une transaction MongoDB pour garantir la dernière place en cas de concurrence. Une transaction requiert un replica set ; un serveur autonome local ne fournit pas cette garantie.
