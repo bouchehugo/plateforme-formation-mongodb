@@ -16,6 +16,7 @@ import { afficherPagination, debounce, afficherErreur, echapper } from './ui.js'
  * @param {'asc'|'desc'} [o.ordre='asc'] sens du tri par défaut
  * @param {number} [o.parPage=20]
  * @param {(items) => void} [o.apres] appelé après chaque affichage (pour brancher les boutons)
+ * @param {(reponse) => {items, total, page, parPage}} [o.extraire] adapte la réponse de l'API si besoin
  */
 export function creerListe(o) {
   const etat = { page: 1, tri: o.tri, ordre: o.ordre ?? 'asc', parPage: o.parPage ?? 20 };
@@ -29,7 +30,9 @@ export function creerListe(o) {
     const params = { ...Object.fromEntries(new FormData(o.filtres).entries()), page: etat.page, parPage: etat.parPage, tri: etat.tri, ordre: etat.ordre };
     table?.setAttribute('aria-busy', 'true');
     try {
-      const resultat = await api('GET', o.route + query(params));
+      const reponse = await api('GET', o.route + query(params));
+      // Une route peut ranger ses éléments sous un autre nom (ex. "comptes") : o.extraire remet au format {items, total...}.
+      const resultat = o.extraire ? o.extraire(reponse) : reponse;
       if (!resultat.items.length) {
         message('Aucun résultat. Modifiez la recherche ou les filtres.');
       } else {
@@ -39,8 +42,15 @@ export function creerListe(o) {
       afficherPagination(o.pagination, resultat, (page) => { etat.page = page; charger(); });
       o.apres?.(resultat.items);
     } catch (e) {
-      message('Impossible de charger la liste.', 'text-danger');
-      afficherErreur(e);
+      if (e.indisponible) {
+        // Route pas encore codée dans l'API : message neutre dans le tableau, pas d'alerte rouge.
+        message(e.message);
+        o.compteur.textContent = '';
+        o.pagination.replaceChildren();
+      } else {
+        message('Impossible de charger la liste.', 'text-danger');
+        afficherErreur(e);
+      }
     } finally {
       table?.removeAttribute('aria-busy');
     }

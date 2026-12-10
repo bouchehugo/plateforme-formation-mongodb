@@ -1,48 +1,42 @@
 // Appels à l'API Symfony, partagés par toutes les pages.
 // - ajoute le jeton JWT à chaque requête ;
 // - renvoie vers la page de connexion si le jeton est refusé (401) ;
-// - bascule sur les données de démo si la route n'existe pas encore (voir docs/api-contrat.md, « Mode démo »).
-import { lireJeton, lireUtilisateur, viderSession } from './session.js';
-import { repondreDemo } from './demo/serveur.js';
+// - transforme les identifiants MongoDB "_id" en "id" pour les pages ;
+// - signale clairement une fonctionnalité dont la route n'est pas encore codée dans l'API.
+import { lireJeton, viderSession } from './session.js';
 
-const { apiUrl, modeDemo } = window.APP_CONFIG;
+const { apiUrl } = window.APP_CONFIG;
 
 /** Erreur renvoyée par l'API : status HTTP, message à afficher et erreurs par champ de formulaire. */
 export class ErreurApi extends Error {
-  constructor(status, message, erreurs = {}) {
+  constructor(status, message, erreurs = {}, indisponible = false) {
     super(message);
     this.status = status;
     this.erreurs = erreurs;
+    /** true si la route n'existe pas encore dans l'API (fonctionnalité à venir). */
+    this.indisponible = indisponible;
   }
 }
 
-/** true dès qu'au moins une réponse de la page vient des données de démo (le menu affiche alors un badge). */
-export let demoUtilisee = false;
-
-function signalerDemo() {
-  if (!demoUtilisee) {
-    demoUtilisee = true;
-    document.dispatchEvent(new CustomEvent('demo-utilisee'));
+/** Ajoute "id" à chaque objet qui a un "_id" (format renvoyé par l'API), dans toute la réponse. */
+function normaliserIds(valeur) {
+  if (Array.isArray(valeur)) return valeur.map(normaliserIds);
+  if (valeur && typeof valeur === 'object') {
+    const copie = {};
+    for (const [cle, v] of Object.entries(valeur)) copie[cle] = normaliserIds(v);
+    if (copie._id !== undefined && copie.id === undefined) copie.id = copie._id;
+    return copie;
   }
+  return valeur;
 }
 
-async function appelReel(methode, chemin, corps, jeton) {
-  const headers = { Accept: 'application/json' };
-  if (corps !== undefined) headers['Content-Type'] = 'application/json';
-  if (jeton) headers.Authorization = `Bearer ${jeton}`;
-
-  const reponse = await fetch(apiUrl + chemin, {
-    method: methode,
-    headers,
-    body: corps !== undefined ? JSON.stringify(corps) : undefined,
-  });
-  const estJson = (reponse.headers.get('Content-Type') || '').includes('json');
-  const data = estJson ? await reponse.json().catch(() => null) : null;
-  // Route pas encore codée dans l'API :
-  // - l'API la signale par "routeInconnue": true (404 sans route, ou 405 route existante pour une autre méthode) ;
-  // - sans ce champ, une 404 sans "message" (erreur brute de Symfony) veut dire la même chose.
-  const routeAbsente = data?.routeInconnue === true || (reponse.status === 404 && typeof data?.message !== 'string');
-  return { status: reponse.status, data, routeAbsente };
+/** L'API renvoie les erreurs de champ en tableaux ({"email": ["...", "..."]}) : on les met bout à bout. */
+function erreursDeChamps(erreurs) {
+  const resultat = {};
+  for (const [champ, messages] of Object.entries(erreurs ?? {})) {
+    resultat[champ] = Array.isArray(messages) ? messages.join(' ') : String(messages);
+  }
+  return resultat;
 }
 
 /**
@@ -51,48 +45,42 @@ async function appelReel(methode, chemin, corps, jeton) {
  */
 export async function api(methode, chemin, corps) {
   const jeton = lireJeton();
-  const session = { jeton, utilisateur: lireUtilisateur() };
-  let resultat;
+  const headers = { Accept: 'application/json' };
+  if (corps !== undefined) headers['Content-Type'] = 'application/json';
+  if (jeton) headers.Authorization = `Bearer ${jeton}`;
 
-  if (modeDemo === 'on' || jeton?.startsWith('demo:')) {
-    resultat = await repondreDemo(methode, chemin, corps, session);
-    signalerDemo();
-  } else {
-    try {
-      resultat = await appelReel(methode, chemin, corps, jeton);
-    } catch (e) {
-      if (modeDemo !== 'auto') throw new ErreurApi(0, `Impossible de joindre l'API sur ${apiUrl}. Le serveur Symfony est-il lancé ?`);
-      resultat = { routeAbsente: true };
-    }
-    if (resultat.routeAbsente && modeDemo === 'auto') {
-      resultat = await repondreDemo(methode, chemin, corps, session);
-      signalerDemo();
-    }
+  let reponse;
+  try {
+    reponse = await fetch(apiUrl + chemin, {
+      method: methode,
+      headers,
+      body: corps !== undefined ? JSON.stringify(corps) : undefined,
+    });
+  } catch {
+    throw new ErreurApi(0, `Impossible de joindre l'API sur ${apiUrl}. Le serveur Symfony est-il lancé ?`);
   }
 
-  const { status, data } = resultat;
-  if (status === 401 && chemin !== '/api/login') {
+  const estJson = (reponse.headers.get('Content-Type') || '').includes('json');
+  const data = estJson ? await reponse.json().catch(() => null) : null;
+
+  if (reponse.status === 401 && chemin !== '/api/login') {
     viderSession();
     const retour = encodeURIComponent(location.pathname + location.search);
     location.href = `/connexion?expire=1&retour=${retour}`;
     // On ne rend pas la main : la page change.
     return new Promise(() => {});
   }
-  if (status < 200 || status >= 300) {
-    throw new ErreurApi(status, data?.message || `Erreur ${status}`, data?.erreurs || {});
-  }
-  return data;
-}
 
-/**
- * Connexion aux comptes de démonstration (mot de passe "demo"), sans passer par l'API :
- * la vraie route /api/login existe, mais ces comptes n'ont pas ce mot de passe dans MongoDB.
- */
-export async function connexionDemo(email, password) {
-  const { status, data } = await repondreDemo('POST', '/api/login', { email, password }, { jeton: null, utilisateur: null });
-  if (status !== 200) throw new ErreurApi(status, data?.message ?? 'Identifiants invalides.');
-  signalerDemo();
-  return data;
+  // Route pas encore codée dans l'API : signalée par "routeInconnue" (voir ApiExceptionListener).
+  if (data?.routeInconnue === true) {
+    throw new ErreurApi(reponse.status,
+      `Pas encore disponible : la route ${methode} ${chemin.split('?')[0]} n'est pas encore codée dans l'API.`, {}, true);
+  }
+
+  if (!reponse.ok) {
+    throw new ErreurApi(reponse.status, data?.message || `Erreur ${reponse.status}`, erreursDeChamps(data?.erreurs));
+  }
+  return normaliserIds(data);
 }
 
 /** Construit une query string en ignorant les valeurs vides : { q: 'a', niveau: '' } → "?q=a". */

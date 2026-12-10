@@ -1,8 +1,7 @@
-// Mise en page commune : menu selon le rôle, contrôle d'accès des pages, badge du mode démo, pied de page.
-import { api, demoUtilisee } from './api.js';
+// Mise en page commune : menu selon le rôle, contrôle d'accès des pages, pied de page.
+import { api } from './api.js';
 import { lireJeton, lireUtilisateur, enregistrerUtilisateur, viderSession, roleDe, pageAccueilDuRole } from './session.js';
-import { reinitialiserDemo } from './demo/donnees.js';
-import { html, brut, confirmer } from './ui.js';
+import { html, brut } from './ui.js';
 
 const MENUS = {
   admin: [
@@ -11,6 +10,7 @@ const MENUS = {
     ['/formateurs', 'Formateurs'],
     ['/formations', 'Formations'],
     ['/inscriptions', 'Inscriptions'],
+    ['/comptes', 'Comptes'],
   ],
   formateur: [
     ['/espace-formateur', 'Mes formations'],
@@ -56,14 +56,6 @@ function afficherEntete(utilisateur) {
         <div class="collapse navbar-collapse" id="menu-principal">
           <ul class="navbar-nav me-auto">${brut(liens.join(''))}</ul>
           <div class="d-flex flex-column flex-xl-row align-items-xl-center gap-2 py-2 py-xl-0">
-            <div class="dropdown d-none" id="badge-demo">
-              <button class="btn btn-sm dropdown-toggle badge-doux-warning" type="button" data-bs-toggle="dropdown" aria-expanded="false">Démo</button>
-              <div class="dropdown-menu dropdown-menu-end p-3 small" style="min-width: 18rem">
-                <p class="mb-2">Certaines données de cette page sont des <strong>données de démonstration</strong> :
-                  la route correspondante n'existe pas encore dans l'API Symfony.</p>
-                <button type="button" class="btn btn-outline-danger btn-sm" id="bouton-reinitialiser-demo">Réinitialiser les données de démo</button>
-              </div>
-            </div>
             ${brut(droite)}
           </div>
         </div>
@@ -74,20 +66,6 @@ function afficherEntete(utilisateur) {
     viderSession();
     location.href = '/connexion?deconnecte=1';
   });
-  document.getElementById('bouton-reinitialiser-demo').addEventListener('click', async () => {
-    const ok = await confirmer({
-      titre: 'Réinitialiser la démo',
-      message: 'Les ajouts, modifications, inscriptions et notes faits en mode démo seront perdus. Continuer ?',
-      bouton: 'Réinitialiser',
-    });
-    if (ok) {
-      reinitialiserDemo();
-      location.reload();
-    }
-  });
-  const montrerBadge = () => document.getElementById('badge-demo').classList.remove('d-none');
-  if (demoUtilisee) montrerBadge();
-  document.addEventListener('demo-utilisee', montrerBadge);
 }
 
 function afficherPied() {
