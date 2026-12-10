@@ -73,6 +73,11 @@
   --bs-focus-ring-color: rgba(63, 111, 168, 0.3);
 }
 
+/* Taille de base réduite (16 px -> 14 px) : tout le contenu en rem est plus compact et les tableaux tiennent sur l'écran. */
+html {
+  font-size: 14px;
+}
+
 body {
   -webkit-font-smoothing: antialiased;
 }
@@ -83,7 +88,14 @@ h1, .h1, h2, .h2, h3, .h3 {
 }
 
 /* ---- En-tête ---- */
+/* L'en-tête garde ses tailles d'origine (en px), indépendamment de la taille de base réduite. */
 .entete {
+  --bs-navbar-padding-y: 8px;
+  --bs-navbar-brand-padding-y: 5px;
+  --bs-navbar-brand-margin-end: 16px;
+  --bs-nav-link-padding-y: 8px;
+  --bs-nav-link-font-size: 15.2px;
+  font-size: 15.2px;
   background: #fff;
   border-bottom: 1px solid var(--mc-bordure);
 }
@@ -93,7 +105,7 @@ h1, .h1, h2, .h2, h3, .h3 {
   align-items: center;
   gap: 0.6rem;
   font-weight: 700;
-  font-size: 1.2rem;
+  font-size: 19.2px;
   letter-spacing: -0.02em;
   color: var(--mc-texte);
 }
@@ -111,7 +123,7 @@ h1, .h1, h2, .h2, h3, .h3 {
   color: var(--mc-texte-doux);
   font-weight: 500;
   border-radius: var(--bs-border-radius-sm);
-  padding-inline: 0.75rem !important;
+  padding-inline: 12px !important;
   transition: background-color 0.15s ease, color 0.15s ease;
 }
 
@@ -127,7 +139,13 @@ h1, .h1, h2, .h2, h3, .h3 {
 
 .utilisateur-connecte {
   color: var(--mc-texte-doux);
-  font-size: 0.875rem;
+  font-size: 14px;
+}
+
+.entete .btn-sm {
+  --bs-btn-font-size: 14px;
+  --bs-btn-padding-y: 4px;
+  --bs-btn-padding-x: 8px;
 }
 
 /* ---- Boutons ---- */
