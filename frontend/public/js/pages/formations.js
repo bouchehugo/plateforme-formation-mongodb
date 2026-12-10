@@ -146,6 +146,15 @@ if (estAdmin) {
 }
 
 let formationInscrits = null;
+/** Étudiants déjà inscrits (actifs) à la formation ouverte : ils ne sont pas proposés à l'inscription. */
+let dejaInscrits = new Set();
+
+/** Formation complète : on désactive le formulaire d'inscription et on l'indique. */
+function majFormulaireInscription(complete) {
+  const formulaire = document.getElementById('formulaire-inscrire');
+  formulaire.querySelectorAll('input, select, button').forEach((champ) => { champ.disabled = complete; });
+  formulaire.querySelector('[type=submit]').textContent = complete ? 'Formation complète' : 'Inscrire';
+}
 
 async function chargerInscrits() {
   const contenu = document.getElementById('contenu-inscrits');
@@ -154,6 +163,9 @@ async function chargerInscrits() {
     // GET /api/formations/{id}/inscrits : inscriptions actives avec le nom de l'étudiant (pipeline $lookup côté API).
     const { inscrits: items, moyenne } = await api('GET', `/api/formations/${formationInscrits.id}/inscrits`);
     const actives = items.length;
+    dejaInscrits = new Set(items.map((i) => i.etudiantId));
+    majFormulaireInscription(actives >= formationInscrits.capaciteMax);
+    chercherEtudiants(document.getElementById('recherche-etudiant').value.trim());
     contenu.innerHTML = items.length
       ? html`
         <p class="small text-body-secondary">${actives} inscription${actives > 1 ? 's' : ''} active${actives > 1 ? 's' : ''} sur ${formationInscrits.capaciteMax} place${formationInscrits.capaciteMax > 1 ? 's' : ''} · moyenne ${formatNote(moyenne)}.</p>
@@ -180,7 +192,7 @@ function ouvrirInscrits(f) {
   formationInscrits = f;
   document.getElementById('titre-inscrits').textContent = `Inscrits · ${f.titre}`;
   document.getElementById('formulaire-inscrire').reset();
-  chercherEtudiants('');
+  dejaInscrits = new Set();
   bootstrap.Modal.getOrCreateInstance(document.getElementById('modale-inscrits')).show();
   chargerInscrits();
 }
@@ -188,9 +200,11 @@ function ouvrirInscrits(f) {
 async function chercherEtudiants(q) {
   const select = document.getElementById('etudiantId');
   try {
-    const { items } = await api('GET', `/api/etudiants${query({ q, statut: 'actif', parPage: 15, tri: 'nom' })}`);
+    const { items } = await api('GET', `/api/etudiants${query({ q, statut: 'actif', parPage: 20, tri: 'nom' })}`);
+    // On ne propose pas les étudiants déjà inscrits à cette formation.
+    const proposables = items.filter((e) => !dejaInscrits.has(e.id));
     select.innerHTML = '<option value="">Choisir un étudiant…</option>'
-      + items.map((e) => html`<option value="${e.id}">${e.nom} ${e.prenom} (${e.niveau}) · ${e.email}</option>`).join('');
+      + proposables.map((e) => html`<option value="${e.id}">${e.nom} ${e.prenom} (${e.niveau}) · ${e.email}</option>`).join('');
   } catch (erreur) {
     if (erreur.indisponible) {
       select.innerHTML = '<option value="">Liste des étudiants indisponible pour le moment</option>';
