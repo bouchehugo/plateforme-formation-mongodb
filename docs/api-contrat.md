@@ -57,7 +57,7 @@ encore codée dans l'API », et fonctionne dès que la route existe, en respecta
 | Mes inscriptions, mes notes, ma moyenne | `GET /api/inscriptions/moi`, `GET /api/notes/moi` | Codée (Ben), branchée : page **Mes inscriptions** |
 | Inscrits d'une formation | `GET /api/formations/{id}/inscrits` → `{formation, moyenne, inscrits}` | Codée (Ben), branchée |
 | Supprimer étudiant, formateur, formation | `DELETE /api/etudiants/{id}`, `/api/formateurs/{id}`, `/api/formations/{id}` | Codée (Ben), branchée |
-| Archiver une formation | `PATCH /api/formations/{id}/archivage` | Codée (Ben), pas encore de bouton |
+| Archiver une formation | `PATCH /api/formations/{id}/archivage` | Codée (Ben), branchée : bouton **Archiver** |
 | Lister, créer, modifier les étudiants | `GET`, `POST /api/etudiants`, `GET`, `PUT /api/etudiants/{id}` | Codée, branchée |
 | Lister, créer, modifier les formateurs | `GET`, `POST /api/formateurs`, `GET`, `PUT /api/formateurs/{id}` | Codée, branchée |
 | Catalogue, création et modification des formations | `GET`, `POST /api/formations`, `GET /api/formations/categories`, `GET`, `PUT /api/formations/{id}` | Codée, branchée |

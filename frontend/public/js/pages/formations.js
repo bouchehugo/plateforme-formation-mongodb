@@ -49,6 +49,7 @@ function actions(f) {
     return html`
       <button type="button" class="btn btn-sm btn-outline-secondary" data-action="inscrits" data-id="${f.id}">Inscrits</button>
       <button type="button" class="btn btn-sm btn-outline-primary" data-action="modifier" data-id="${f.id}">Modifier</button>
+      ${brut(f.statut !== 'archivee' ? html`<button type="button" class="btn btn-sm btn-outline-secondary" data-action="archiver" data-id="${f.id}">Archiver</button>` : '')}
       <button type="button" class="btn btn-sm btn-outline-danger" data-action="supprimer" data-id="${f.id}">Supprimer</button>`;
   }
   if (role === 'etudiant') {
@@ -263,6 +264,24 @@ async function surClic(e) {
       try {
         await api('DELETE', `/api/formations/${f.id}`);
         notifier('Formation supprimée.');
+        liste.recharger();
+      } catch (erreur) {
+        afficherErreur(erreur);
+      }
+      break;
+    }
+    case 'archiver': {
+      // RG07 : une formation qui a des inscriptions ne se supprime pas, on l'archive (elle garde son historique).
+      const ok = await confirmer({
+        titre: 'Archiver la formation',
+        message: `Archiver « ${f.titre} » ? Elle ne sera plus proposée aux étudiants, mais ses inscriptions et ses notes sont conservées.`,
+        bouton: 'Archiver',
+        danger: false,
+      });
+      if (!ok) return;
+      try {
+        await api('PATCH', `/api/formations/${f.id}/archivage`);
+        notifier('Formation archivée.');
         liste.recharger();
       } catch (erreur) {
         afficherErreur(erreur);
