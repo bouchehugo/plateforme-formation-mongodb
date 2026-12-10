@@ -58,15 +58,15 @@ encore codée dans l'API », et fonctionne dès que la route existe, en respecta
 | Inscrits d'une formation | `GET /api/formations/{id}/inscrits` → `{formation, moyenne, inscrits}` | Codée (Ben), branchée |
 | Supprimer étudiant, formateur, formation | `DELETE /api/etudiants/{id}`, `/api/formateurs/{id}`, `/api/formations/{id}` | Codée (Ben), branchée |
 | Archiver une formation | `PATCH /api/formations/{id}/archivage` | Codée (Ben), pas encore de bouton |
-| Lister, créer, modifier les étudiants | `GET`, `POST /api/etudiants`, `GET`, `PUT /api/etudiants/{id}` | **À coder** (Étudiant 1) |
-| Lister, créer, modifier les formateurs | `GET`, `POST /api/formateurs`, `GET`, `PUT /api/formateurs/{id}` | **À coder** (Étudiant 1) |
-| Catalogue, création et modification des formations | `GET`, `POST /api/formations`, `GET /api/formations/categories`, `GET`, `PUT /api/formations/{id}` | **À coder** (Étudiant 1) |
-| Toutes les inscriptions (admin) | `GET /api/inscriptions` | **À coder** (Étudiant 1) |
-| Formations du formateur connecté | `GET /api/formateur/formations` | **À coder** |
-| Statistiques du tableau de bord | `GET /api/statistiques` | **À coder** (Étudiant 1, pipelines d'agrégation) |
+| Lister, créer, modifier les étudiants | `GET`, `POST /api/etudiants`, `GET`, `PUT /api/etudiants/{id}` | Codée, branchée |
+| Lister, créer, modifier les formateurs | `GET`, `POST /api/formateurs`, `GET`, `PUT /api/formateurs/{id}` | Codée, branchée |
+| Catalogue, création et modification des formations | `GET`, `POST /api/formations`, `GET /api/formations/categories`, `GET`, `PUT /api/formations/{id}` | Codée, branchée |
+| Toutes les inscriptions (admin) | `GET /api/inscriptions` | Codée, branchée |
+| Formations du formateur connecté | `GET /api/formateur/formations` | Codée, branchée |
+| Statistiques du tableau de bord | `GET /api/statistiques` | Codée, branchée |
 
 Les réponses de l'API utilisent `_id` pour l'identifiant : le front ajoute automatiquement `id` (même valeur).
-`/api/me` ne renvoie pas encore `nom` et `prenom` : le menu affiche l'email à la place.
+`/api/me` renvoie `nom` et `prenom` depuis le profil lié, ou `null` si le profil est introuvable.
 ## Authentification (Étudiant 2)
 
 | Méthode | Route | Accès | Corps / réponse |
@@ -88,6 +88,7 @@ Les réponses de l'API utilisent `_id` pour l'identifiant : le front ajoute auto
 
 Un étudiant : `{ "id", "nom", "prenom", "email", "niveau": "L1"|"L2"|"L3"|"M1"|"M2", "statut": "actif"|"inactif", "createdAt" }`.
 POST / PUT reçoivent `{ "nom", "prenom", "email", "niveau", "statut" }`. `q` cherche dans nom, prénom et email.
+Les filtres `niveau` et `statut` acceptent aussi plusieurs valeurs séparées par une virgule. Créer ou modifier un profil étudiant ou formateur ne crée pas de compte de connexion. Celui-ci est géré dans la page **Comptes**.
 
 ## Formateurs
 
@@ -128,6 +129,7 @@ Une formation :
 `formateur` vient d'un `$lookup`. `inscrit` n'est renvoyé qu'à un étudiant : il vaut `true` s'il a une
 inscription active à cette formation. Un étudiant ne voit que les formations `publiee`.
 POST / PUT reçoivent les champs de la formation, avec `formateurId` au lieu de `formateur`.
+Les dates de saisie sont au format `AAAA-MM-JJ`. Le serveur refuse une date de fin antérieure à la date de début et une capacité inférieure au nombre de places déjà occupées (409).
 
 ## Inscriptions
 
@@ -178,3 +180,4 @@ formation complète, 403 pour une annulation après la date de début ou une not
 
 `inscriptionsParFormation` compte les inscriptions actives ($match, $group, $lookup, $unwind, $project).
 `topFormations` et `topEtudiants` en gardent 5 ($sort, $limit).
+Le total des inscriptions inclut l'historique annulé. Le prix moyen porte sur les formations publiées et la note moyenne sur les inscriptions actives qui ont une note. Une moyenne sans valeur à calculer vaut `null`.
