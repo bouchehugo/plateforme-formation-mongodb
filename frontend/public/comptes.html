@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Comptes · MonCampus</title>
+  <link rel="icon" type="image/svg+xml" href="/img/logo-mark.svg">
+  <link rel="stylesheet" href="/vendor/bootstrap/css/bootstrap.min.css">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="d-flex flex-column min-vh-100">
+
+  <header id="entete"></header>
+
+  <main id="contenu" class="flex-grow-1 py-4">
+    <div class="container-fluid container-large px-lg-4">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1">
+        <h1 class="h3 mb-0">Comptes de connexion</h1>
+        <button type="button" class="btn btn-primary" id="bouton-ajouter">Créer un compte</button>
+      </div>
+      <p class="text-body-secondary">Un compte permet à un administrateur, un formateur ou un étudiant de se connecter à MonCampus.</p>
+
+      <form id="filtres" class="row g-2 align-items-end mb-3" role="search">
+        <div class="col-md-5">
+          <label for="q" class="form-label small">Rechercher</label>
+          <input type="search" class="form-control" id="q" name="q" placeholder="Email" maxlength="100">
+        </div>
+        <div class="col-6 col-md-2">
+          <label for="filtre-role" class="form-label small">Rôle</label>
+          <select class="form-select" id="filtre-role" name="role">
+            <option value="">Tous</option>
+            <option value="ROLE_ADMIN">Administrateur</option>
+            <option value="ROLE_FORMATEUR">Formateur</option>
+            <option value="ROLE_ETUDIANT">Étudiant</option>
+          </select>
+        </div>
+        <div class="col-6 col-md-2">
+          <label for="filtre-statut" class="form-label small">Statut</label>
+          <select class="form-select" id="filtre-statut" name="statut">
+            <option value="">Tous</option><option value="actif">Actif</option><option value="inactif">Inactif</option>
+          </select>
+        </div>
+        <div class="col-md-3 d-flex gap-2 align-items-center">
+          <button type="reset" class="btn btn-outline-secondary">Effacer</button>
+          <span id="compteur" class="small text-body-secondary ms-auto" aria-live="polite"></span>
+        </div>
+      </form>
+
+      <div class="table-responsive">
+        <table class="table table-hover align-middle">
+          <thead>
+            <tr>
+              <th scope="col">Email</th>
+              <th scope="col">Rôle</th>
+              <th scope="col">Statut</th>
+              <th scope="col">Créé le</th>
+              <th scope="col" class="text-end">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="lignes"></tbody>
+        </table>
+      </div>
+      <div id="pagination" class="d-flex justify-content-center"></div>
+    </div>
+  </main>
+
+  <div class="modal fade" id="modale-compte" tabindex="-1" aria-labelledby="titre-modale" aria-hidden="true">
+    <div class="modal-dialog">
+      <form class="modal-content" novalidate>
+        <div class="modal-header">
+          <h2 class="modal-title h5" id="titre-modale" data-titre>Créer un compte</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+        </div>
+        <div class="modal-body">
+          <div class="row g-3">
+            <div class="col-12">
+              <label for="role" class="form-label">Rôle</label>
+              <select class="form-select" id="role" name="role" required>
+                <option value="ROLE_ETUDIANT">Étudiant</option>
+                <option value="ROLE_FORMATEUR">Formateur</option>
+                <option value="ROLE_ADMIN">Administrateur</option>
+              </select>
+            </div>
+            <div class="col-12">
+              <label for="email" class="form-label">Email</label>
+              <input type="email" class="form-control" id="email" name="email" required maxlength="180" autocomplete="off">
+              <div class="form-text">Si un étudiant ou un formateur a déjà cet email, son compte est simplement relié à son profil.</div>
+            </div>
+            <div class="col-12">
+              <label for="password" class="form-label">Mot de passe</label>
+              <input type="password" class="form-control" id="password" name="password" required minlength="8" maxlength="72" autocomplete="new-password">
+              <div class="form-text">8 caractères minimum. À transmettre à la personne de façon privée.</div>
+            </div>
+            <div class="col-sm-6">
+              <label for="nom" class="form-label">Nom</label>
+              <input class="form-control" id="nom" name="nom" maxlength="100">
+            </div>
+            <div class="col-sm-6">
+              <label for="prenom" class="form-label">Prénom</label>
+              <input class="form-control" id="prenom" name="prenom" maxlength="100">
+            </div>
+            <div class="col-sm-6" data-pour="ROLE_ETUDIANT">
+              <label for="niveau" class="form-label">Niveau</label>
+              <select class="form-select" id="niveau" name="niveau">
+                <option value="">Choisir…</option>
+                <option>L1</option><option>L2</option><option>L3</option><option>M1</option><option>M2</option>
+              </select>
+            </div>
+            <div class="col-sm-6 d-none" data-pour="ROLE_FORMATEUR">
+              <label for="specialite" class="form-label">Spécialité</label>
+              <input class="form-control" id="specialite" name="specialite" maxlength="100">
+            </div>
+            <p class="small text-body-secondary mb-0">Nom, prénom et niveau (ou spécialité) ne sont demandés que si la personne n'a pas encore de profil.</p>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Annuler</button>
+          <button type="submit" class="btn btn-primary">Créer le compte</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <footer id="pied"></footer>
+
+  <script src="/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+  <script src="/config.js"></script>
+  <script type="module" src="/js/pages/comptes.js"></script>
+</body>
+</html>
