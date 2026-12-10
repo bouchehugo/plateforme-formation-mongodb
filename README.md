@@ -60,6 +60,7 @@ docs/               cahier des charges, diagrammes, modèle de données, rapport
 | Git | récent | `git --version` |
 | PHP | 8.2 ou plus | `php -v` |
 | Extension PHP mongodb | 2.x | `php -m` doit lister `mongodb` |
+| Extension PHP sodium (connexion JWT) | fournie avec PHP | `php -m` doit lister `sodium` ; sinon, dans `php.ini`, retirer le `;` devant `extension=sodium` |
 | Composer | 2.x | `composer --version` |
 | Symfony CLI (conseillé) | 5.x | `symfony version` |
 | Node.js | 22.9 ou plus | `node -v` |
@@ -170,6 +171,30 @@ Pour changer une valeur sur votre PC sans la commiter :
 - front : copier `frontend/.env.example` en `frontend/.env`.
 
 Ces deux fichiers sont ignorés par Git.
+
+### Clés JWT (connexion), une fois par poste
+
+L'API signe les jetons de connexion avec une paire de clés propre à chaque PC (`backend/config/jwt/*.pem`, jamais commitées).
+
+1. Dans `backend/.env.local`, ajouter **sur une nouvelle ligne** une phrase secrète longue :
+   `JWT_PASSPHRASE=une_phrase_longue_et_aleatoire`. Si elle se retrouve collée à la ligne `MONGODB_DB`,
+   la base devient injoignable et la connexion renvoie une erreur 500. Si vous changez la phrase plus tard,
+   regénérer les clés avec `--overwrite`.
+2. Générer les clés depuis `backend` :
+
+```powershell
+php bin/console lexik:jwt:generate-keypair
+```
+
+Sous Windows, si la commande affiche `error:80000003:system library::No such process`, indiquer d'abord le fichier OpenSSL de PHP
+(adapter le chemin à votre installation), puis relancer :
+
+```powershell
+$env:OPENSSL_CONF = "C:\wamp64\bin\php\php8.5.0\extras\ssl\openssl.cnf"
+```
+
+Test rapide : `POST http://127.0.0.1:8000/api/login` avec le body JSON `{"email": "admin@example.test", "password": "..."}` renvoie `{"token": "..."}`.
+Ce jeton s'envoie ensuite dans l'en-tête `Authorization: Bearer <jeton>`. Il expire au bout d'une heure.
 
 ## Travailler avec Git
 
