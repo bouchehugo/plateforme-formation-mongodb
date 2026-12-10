@@ -1,5 +1,5 @@
 // Page de connexion : POST /api/login renvoie un jeton JWT, puis GET /api/me donne le rôle pour choisir la page d'arrivée.
-import { api } from '../api.js';
+import { api, connexionDemo } from '../api.js';
 import { initPagePublique } from '../layout.js';
 import { enregistrerSession, enregistrerUtilisateur, viderSession, roleDe, pageAccueilDuRole } from '../session.js';
 import { lireFormulaire, validerFormulaire, pendant } from '../ui.js';
@@ -41,7 +41,11 @@ formulaire.addEventListener('submit', async (e) => {
   await pendant(formulaire.querySelector('[type=submit]'), async () => {
     try {
       viderSession();
-      const { token } = await api('POST', '/api/login', { email: email.trim().toLowerCase(), password });
+      const identifiants = [email.trim().toLowerCase(), password];
+      // Mot de passe "demo" : compte de démonstration du front. Sinon : vraie connexion JWT par l'API.
+      const { token } = password === 'demo' && window.APP_CONFIG.modeDemo !== 'off'
+        ? await connexionDemo(...identifiants)
+        : await api('POST', '/api/login', { email: identifiants[0], password });
       enregistrerSession(token);
       const utilisateur = await api('GET', '/api/me');
       enregistrerUtilisateur(utilisateur);

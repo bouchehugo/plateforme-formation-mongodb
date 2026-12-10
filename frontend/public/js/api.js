@@ -38,9 +38,10 @@ async function appelReel(methode, chemin, corps, jeton) {
   });
   const estJson = (reponse.headers.get('Content-Type') || '').includes('json');
   const data = estJson ? await reponse.json().catch(() => null) : null;
-  // Route absente de l'API : Symfony renvoie sa propre erreur ("No route found", au format HTML ou
-  // problem+json) sans champ "message". Les vrais 404 de nos contrôleurs, eux, renvoient { "message": "..." }.
-  const routeAbsente = reponse.status === 404 && typeof data?.message !== 'string';
+  // Route pas encore codée dans l'API :
+  // - l'API la signale par "routeInconnue": true (404 sans route, ou 405 route existante pour une autre méthode) ;
+  // - sans ce champ, une 404 sans "message" (erreur brute de Symfony) veut dire la même chose.
+  const routeAbsente = data?.routeInconnue === true || (reponse.status === 404 && typeof data?.message !== 'string');
   return { status: reponse.status, data, routeAbsente };
 }
 
@@ -80,6 +81,17 @@ export async function api(methode, chemin, corps) {
   if (status < 200 || status >= 300) {
     throw new ErreurApi(status, data?.message || `Erreur ${status}`, data?.erreurs || {});
   }
+  return data;
+}
+
+/**
+ * Connexion aux comptes de démonstration (mot de passe "demo"), sans passer par l'API :
+ * la vraie route /api/login existe, mais ces comptes n'ont pas ce mot de passe dans MongoDB.
+ */
+export async function connexionDemo(email, password) {
+  const { status, data } = await repondreDemo('POST', '/api/login', { email, password }, { jeton: null, utilisateur: null });
+  if (status !== 200) throw new ErreurApi(status, data?.message ?? 'Identifiants invalides.');
+  signalerDemo();
   return data;
 }
 
