@@ -74,6 +74,10 @@ export function notifier(message, type = 'success') {
 
 /** Affiche une erreur d'API : message en toast, erreurs de champs sous le formulaire si on le passe. */
 export function afficherErreur(erreur, formulaire) {
+  // Doublon refusé par l'index unique MongoDB (409 « … existe déjà avec cet email ») : on l'affiche sous le champ email.
+  if (formulaire?.elements?.email && erreur.status === 409 && /email/i.test(erreur.message)) {
+    erreur.erreurs = { ...erreur.erreurs, email: erreur.message };
+  }
   if (formulaire && erreur.erreurs && Object.keys(erreur.erreurs).length) {
     afficherErreursChamps(formulaire, erreur.erreurs);
     notifier('Vérifiez les champs signalés en rouge.', 'error');
