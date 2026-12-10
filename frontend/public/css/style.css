@@ -88,14 +88,7 @@ h1, .h1, h2, .h2, h3, .h3 {
 }
 
 /* ---- En-tête ---- */
-/* L'en-tête garde ses tailles d'origine (en px), indépendamment de la taille de base réduite. */
 .entete {
-  --bs-navbar-padding-y: 8px;
-  --bs-navbar-brand-padding-y: 5px;
-  --bs-navbar-brand-margin-end: 16px;
-  --bs-nav-link-padding-y: 8px;
-  --bs-nav-link-font-size: 15.2px;
-  font-size: 15.2px;
   background: #fff;
   border-bottom: 1px solid var(--mc-bordure);
 }
@@ -105,14 +98,14 @@ h1, .h1, h2, .h2, h3, .h3 {
   align-items: center;
   gap: 0.6rem;
   font-weight: 700;
-  font-size: 19.2px;
+  font-size: 1.15rem;
   letter-spacing: -0.02em;
   color: var(--mc-texte);
 }
 
 .entete .navbar-brand img {
-  width: 34px;
-  height: 34px;
+  width: 30px;
+  height: 30px;
 }
 
 .marque-campus {
@@ -123,7 +116,7 @@ h1, .h1, h2, .h2, h3, .h3 {
   color: var(--mc-texte-doux);
   font-weight: 500;
   border-radius: var(--bs-border-radius-sm);
-  padding-inline: 12px !important;
+  padding-inline: 0.6rem !important;
   transition: background-color 0.15s ease, color 0.15s ease;
 }
 
@@ -139,13 +132,7 @@ h1, .h1, h2, .h2, h3, .h3 {
 
 .utilisateur-connecte {
   color: var(--mc-texte-doux);
-  font-size: 14px;
-}
-
-.entete .btn-sm {
-  --bs-btn-font-size: 14px;
-  --bs-btn-padding-y: 4px;
-  --bs-btn-padding-x: 8px;
+  font-size: 0.875rem;
 }
 
 /* ---- Boutons ---- */
