@@ -14,6 +14,8 @@ const app = express();
 // Bootstrap et Chart.js sont installés par npm et servis depuis node_modules (pas besoin d'internet).
 app.use('/vendor/bootstrap', express.static(path.join(__dirname, 'node_modules/bootstrap/dist')));
 app.use('/vendor/chart.js', express.static(path.join(__dirname, 'node_modules/chart.js/dist')));
+// Police Plus Jakarta Sans de la charte MonCampus, servie en local elle aussi.
+app.use('/vendor/police', express.static(path.join(__dirname, 'node_modules/@fontsource/plus-jakarta-sans')));
 
 // Donne l'adresse de l'API aux scripts du navigateur (voir public/js/api.js).
 app.get('/config.js', (req, res) => {
@@ -28,6 +30,13 @@ app.use((req, res) => {
   res.status(404).sendFile(path.join(__dirname, 'public/404.html'));
 });
 
-app.listen(PORT, () => {
+app.listen(PORT, (erreur) => {
+  if (erreur) {
+    // Express 5 passe l'erreur ici au lieu de planter : sans ce test, le serveur s'arrêtait sans rien dire.
+    console.error(erreur.code === 'EADDRINUSE'
+      ? `Le port ${PORT} est déjà utilisé : un autre front tourne sûrement dans un autre terminal (Ctrl+C dedans pour l'arrêter).`
+      : `Impossible de démarrer le front : ${erreur.message}`);
+    process.exit(1);
+  }
   console.log(`Front démarré : http://localhost:${PORT}  (API : ${API_URL})`);
 });

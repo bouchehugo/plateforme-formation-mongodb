@@ -16,8 +16,9 @@ services:
     MongoDB\Client:
         arguments:
             - '%mongodb.url%'
-            # Si MongoDB ne répond pas, on abandonne après 3 s au lieu de 30 s par défaut.
-            - { serverSelectionTimeoutMS: 3000 }
+            # Si MongoDB ne répond pas, on abandonne après 5 s au lieu de 30 s par défaut
+            # (5 s laissent le temps à Atlas, hébergé à distance, d'établir la connexion chiffrée).
+            - { serverSelectionTimeoutMS: 5000 }
 
     # Base de données du projet, injectable directement dans les classes :
     #   public function __construct(private MongoDB\Database $db) {}

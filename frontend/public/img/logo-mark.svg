@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="MonCampus">
+  <defs>
+    <linearGradient id="mc-fond" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#6C98CB"/>
+      <stop offset="1" stop-color="#3F6FA8"/>
+    </linearGradient>
+  </defs>
+  <!-- Pastille -->
+  <rect width="48" height="48" rx="12" fill="url(#mc-fond)"/>
+  <!-- Bâtiment du campus : fronton et colonnes, discrets en arrière-plan -->
+  <path d="M12 35h24" stroke="#DCE7F4" stroke-width="2" stroke-linecap="round"/>
+  <path d="M16 35v-6M21.3 35v-6M26.7 35v-6M32 35v-6" stroke="#DCE7F4" stroke-width="2" stroke-linecap="round"/>
+  <!-- Toque de diplômé -->
+  <path d="M24 10.5 39 17.5 24 24.5 9 17.5Z" fill="#FFFFFF"/>
+  <path d="M15.5 21v4.2c0 1.6 3.8 3.3 8.5 3.3s8.5-1.7 8.5-3.3V21L24 25Z" fill="#FFFFFF" opacity=".88"/>
+  <!-- Gland, en vert pâle -->
+  <path d="M36.5 18.7v6.3" stroke="#B5DDC5" stroke-width="1.8" stroke-linecap="round"/>
+  <circle cx="36.5" cy="26.4" r="1.9" fill="#B5DDC5"/>
+</svg>

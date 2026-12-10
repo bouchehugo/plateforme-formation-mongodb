@@ -1,52 +1,54 @@
-// Page d'accueil : affiche l'état de l'API et de MongoDB, et le nombre de documents par collection.
+// Page d'accueil : quelques chiffres de MonCampus et la disponibilité du service.
+// Données lues sur /api/health (route publique, sans connexion) ; seuls les chiffres utiles au public sont affichés.
 
 const LIBELLES = {
-  utilisateurs: 'Utilisateurs',
   etudiants: 'Étudiants',
   formateurs: 'Formateurs',
   formations: 'Formations',
   inscriptions: 'Inscriptions',
 };
 
-function afficherBadge(id, ok, texteOk, texteErreur) {
-  const badge = document.getElementById(id);
-  badge.className = 'badge ' + (ok ? 'text-bg-success' : 'text-bg-danger');
-  badge.textContent = ok ? texteOk : texteErreur;
+function afficherStatut(disponible) {
+  const badge = document.getElementById('statut-service');
+  badge.className = 'badge ' + (disponible ? 'badge-doux-success' : 'badge-doux-danger');
+  badge.textContent = disponible ? 'Service disponible' : 'Service indisponible';
 }
 
-function afficherCompteurs(collections) {
+function afficherCompteurs(totaux) {
   const conteneur = document.getElementById('compteurs');
   conteneur.replaceChildren();
 
-  for (const [nom, total] of Object.entries(collections)) {
+  for (const [nom, libelle] of Object.entries(LIBELLES)) {
     const col = document.createElement('div');
     col.className = 'col';
-    col.innerHTML = '<div class="compteur"><div class="valeur"></div><div class="libelle"></div></div>';
-    col.querySelector('.valeur').textContent = total.toLocaleString('fr-FR');
-    col.querySelector('.libelle').textContent = LIBELLES[nom] ?? nom;
+    col.innerHTML = '<div class="compteur h-100"><div class="valeur"></div><div class="libelle"></div></div>';
+    col.querySelector('.valeur').textContent = (totaux[nom] ?? 0).toLocaleString('fr-FR');
+    col.querySelector('.libelle').textContent = libelle;
     conteneur.append(col);
   }
 }
 
 async function chargerEtat() {
   const message = document.getElementById('statut-message');
+  const API_URL = window.APP_CONFIG.apiUrl;
+  let disponible = false;
 
   try {
-    const { status, data } = await apiFetch('/api/health');
-    afficherBadge('statut-api', true, 'En ligne', 'Hors ligne');
-    afficherBadge('statut-mongodb', data?.mongodb === 'ok', 'Connectée', 'Erreur');
-
+    // /api/health est public et répond 503 si la base est injoignable.
+    const reponse = await fetch(`${API_URL}/api/health`, { headers: { Accept: 'application/json' } });
+    const data = await reponse.json().catch(() => null);
     if (data?.mongodb === 'ok') {
-      document.getElementById('nom-base').textContent = '(' + data.database + ')';
+      disponible = true;
       afficherCompteurs(data.collections);
-    } else {
-      message.textContent = data?.message ?? `L'API a répondu avec le code ${status}.`;
-      message.hidden = false;
     }
   } catch {
-    afficherBadge('statut-api', false, 'En ligne', 'Hors ligne');
-    afficherBadge('statut-mongodb', false, 'Connectée', 'Inconnue');
-    message.textContent = `Impossible de joindre l'API sur ${API_URL}. Le serveur Symfony est-il lancé ?`;
+    // Service injoignable : message ci-dessous.
+  }
+
+  afficherStatut(disponible);
+  if (!disponible) {
+    document.getElementById('compteurs').replaceChildren();
+    message.textContent = 'Le service est momentanément indisponible. Réessayez dans quelques instants.';
     message.hidden = false;
   }
 }

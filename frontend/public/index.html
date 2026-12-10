@@ -3,81 +3,58 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Accueil · Plateforme de formation</title>
+  <title>Accueil · MonCampus</title>
+  <link rel="icon" type="image/svg+xml" href="/img/logo-mark.svg">
   <link rel="stylesheet" href="/vendor/bootstrap/css/bootstrap.min.css">
   <link rel="stylesheet" href="/css/style.css">
 </head>
 <body class="d-flex flex-column min-vh-100">
 
-  <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
-    <div class="container">
-      <a class="navbar-brand fw-semibold" href="/">Plateforme de formation</a>
-      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu"
-              aria-controls="menu" aria-expanded="false" aria-label="Ouvrir le menu">
-        <span class="navbar-toggler-icon"></span>
-      </button>
-      <div class="collapse navbar-collapse" id="menu">
-        <ul class="navbar-nav me-auto">
-          <li class="nav-item"><a class="nav-link active" aria-current="page" href="/">Accueil</a></li>
-          <!-- Les liens Formations, Étudiants, Tableau de bord... seront ajoutés avec leurs pages. -->
-        </ul>
-        <a class="btn btn-light btn-sm" href="/connexion">Se connecter</a>
-      </div>
-    </div>
-  </nav>
+  <header id="entete"></header>
 
-  <main class="flex-grow-1">
+  <main id="contenu" class="flex-grow-1">
     <section class="hero py-5">
-      <div class="container">
-        <h1 class="display-6 fw-semibold">Gérez les formations de l'école</h1>
-        <p class="lead text-body-secondary mb-0">
-          Étudiants, formateurs, formations, inscriptions et notes, au même endroit.
+      <div class="container py-lg-3">
+        <div class="d-flex align-items-center gap-3 mb-3">
+          <img src="/img/logo-mark.svg" alt="" width="52" height="52">
+          <span class="fs-4 fw-bold">Mon<span class="marque-campus">Campus</span></span>
+        </div>
+        <h1 class="display-6 mb-2">Toute la vie des formations, au même endroit</h1>
+        <p class="lead mb-4" style="max-width: 40rem">
+          Étudiants, formateurs, formations, inscriptions et notes : une plateforme simple pour l'école,
+          ses formateurs et ses étudiants.
         </p>
+        <a class="btn btn-primary px-4" id="bouton-espace" href="/connexion">Se connecter</a>
       </div>
     </section>
 
-    <section class="container py-4">
-      <div class="row g-4">
-        <div class="col-lg-5">
-          <div class="card h-100">
-            <div class="card-body">
-              <h2 class="h5 card-title">État de la plateforme</h2>
-              <ul class="list-unstyled mb-0 mt-3">
-                <li class="d-flex justify-content-between py-2 border-bottom">
-                  <span>API Symfony</span>
-                  <span id="statut-api" class="badge text-bg-secondary">Vérification…</span>
-                </li>
-                <li class="d-flex justify-content-between py-2">
-                  <span>Base MongoDB</span>
-                  <span id="statut-mongodb" class="badge text-bg-secondary">Vérification…</span>
-                </li>
-              </ul>
-              <p id="statut-message" class="small text-danger mt-3 mb-0" hidden></p>
-            </div>
-          </div>
-        </div>
-
-        <div class="col-lg-7">
-          <div class="card h-100">
-            <div class="card-body">
-              <h2 class="h5 card-title">Contenu de la base <span id="nom-base" class="text-body-secondary fw-normal"></span></h2>
-              <div id="compteurs" class="row row-cols-2 row-cols-sm-3 g-3 mt-1">
-                <!-- Rempli par js/accueil.js -->
-              </div>
-            </div>
-          </div>
-        </div>
+    <section class="container py-4" aria-labelledby="titre-chiffres">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <h2 id="titre-chiffres" class="h5 mb-0">MonCampus en chiffres</h2>
+        <span id="statut-service" class="badge badge-doux-secondary">Vérification…</span>
       </div>
+      <div id="compteurs" class="row row-cols-2 row-cols-md-4 g-3">
+        <!-- Rempli par js/accueil.js -->
+      </div>
+      <p id="statut-message" class="small text-body-secondary mt-3 mb-0" hidden></p>
     </section>
   </main>
 
-  <footer class="border-top py-3 small text-body-secondary">
-    <div class="container">Projet Master 1 · Base de données NoSQL MongoDB</div>
-  </footer>
+  <footer id="pied"></footer>
 
   <script src="/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
   <script src="/config.js"></script>
-  <script src="/js/api.js"></script>
   <script src="/js/accueil.js"></script>
+  <script type="module">
+    import { initPagePublique } from '/js/layout.js';
+    import { lireJeton, lireUtilisateur, roleDe, pageAccueilDuRole } from '/js/session.js';
+
+    initPagePublique();
+    if (lireJeton() && lireUtilisateur()) {
+      const bouton = document.getElementById('bouton-espace');
+      bouton.href = pageAccueilDuRole(roleDe(lireUtilisateur()));
+      bouton.textContent = 'Aller à mon espace';
+    }
+  </script>
 </body>
 </html>

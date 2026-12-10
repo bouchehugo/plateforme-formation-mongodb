@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tableau de bord · MonCampus</title>
+  <link rel="icon" type="image/svg+xml" href="/img/logo-mark.svg">
+  <link rel="stylesheet" href="/vendor/bootstrap/css/bootstrap.min.css">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="d-flex flex-column min-vh-100">
+
+  <header id="entete"></header>
+
+  <main id="contenu" class="flex-grow-1 py-4">
+    <div class="container">
+      <h1 class="h3 mb-4">Tableau de bord</h1>
+
+      <section aria-labelledby="titre-chiffres" class="mb-4">
+        <h2 id="titre-chiffres" class="visually-hidden">Chiffres clés</h2>
+        <div id="chiffres" class="row row-cols-2 row-cols-md-3 row-cols-xl-6 g-3">
+          <div class="col"><div class="compteur placeholder-glow"><span class="placeholder col-6"></span></div></div>
+        </div>
+      </section>
+
+      <div class="row g-4">
+        <section class="col-lg-7" aria-labelledby="titre-par-formation">
+          <div class="card h-100">
+            <div class="card-body">
+              <h2 id="titre-par-formation" class="h6 card-title">Inscriptions actives par formation</h2>
+              <div class="zone-graphique haute"><canvas id="graphique-par-formation" role="img" aria-label="Nombre d'inscriptions actives pour chaque formation"></canvas></div>
+              <details class="mt-2 small"><summary>Voir les données</summary><div data-tableau="par-formation"></div></details>
+            </div>
+          </div>
+        </section>
+
+        <div class="col-lg-5 d-flex flex-column gap-4">
+          <section class="card" aria-labelledby="titre-par-categorie">
+            <div class="card-body">
+              <h2 id="titre-par-categorie" class="h6 card-title">Formations par catégorie</h2>
+              <div class="zone-graphique"><canvas id="graphique-par-categorie" role="img" aria-label="Nombre de formations dans chaque catégorie"></canvas></div>
+              <details class="mt-2 small"><summary>Voir les données</summary><div data-tableau="par-categorie"></div></details>
+            </div>
+          </section>
+
+          <section class="card" aria-labelledby="titre-top-formations">
+            <div class="card-body">
+              <h2 id="titre-top-formations" class="h6 card-title">Top 5 des formations les plus suivies</h2>
+              <div class="zone-graphique"><canvas id="graphique-top-formations" role="img" aria-label="Les cinq formations qui ont le plus d'inscriptions actives"></canvas></div>
+              <details class="mt-2 small"><summary>Voir les données</summary><div data-tableau="top-formations"></div></details>
+            </div>
+          </section>
+
+          <section class="card" aria-labelledby="titre-top-etudiants">
+            <div class="card-body">
+              <h2 id="titre-top-etudiants" class="h6 card-title">Top 5 des meilleurs étudiants</h2>
+              <div id="top-etudiants"></div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer id="pied"></footer>
+
+  <script src="/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+  <script src="/vendor/chart.js/chart.umd.min.js"></script>
+  <script src="/config.js"></script>
+  <script type="module" src="/js/pages/tableau-de-bord.js"></script>
+</body>
+</html>

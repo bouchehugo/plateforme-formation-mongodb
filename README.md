@@ -1,6 +1,8 @@
-# Plateforme de formation · Projet Master 1 MongoDB
+# MonCampus · Projet Master 1 MongoDB
 
-Application web pour une école : gestion des étudiants, des formateurs, des formations, des
+<img src="frontend/public/img/logo-moncampus.svg" alt="MonCampus" height="48">
+
+**MonCampus** est une application web pour une école : gestion des étudiants, des formateurs, des formations, des
 inscriptions et des notes, avec trois profils (administrateur, formateur, étudiant), un tableau
 de bord et des statistiques. Base de données imposée : **MongoDB**.
 
@@ -31,7 +33,8 @@ Navigateur ──> frontend/ (Node.js + Express, port 3000)
   `updateMany`, `aggregate`...) sont écrites directement dans les classes de `backend/src/Repository/`,
   sans ODM, pour pouvoir les montrer et les expliquer au jury.
 - **Front** : Node.js sert les pages de `frontend/public/`. Le JavaScript de chaque page appelle l'API.
-- **Base** : scripts `mongosh` dans `database/`.
+- **Base** : un cluster **MongoDB Atlas partagé** par l'équipe, créé et rempli par le script Python
+  reproductible de `database/` ; `init.js` reste disponible pour créer seulement les collections vides.
 
 ## Structure du dépôt
 
@@ -44,7 +47,7 @@ backend/            API Symfony
 frontend/           site Node.js
   server.js         serveur Express
   public/           pages HTML, css/, js/
-database/           scripts mongosh : init, index, données de test, requêtes de démo
+database/           création, validateurs, index, données de test et vérification MongoDB
 docs/               cahier des charges, diagrammes, modèle de données, rapport, soutenance
 ```
 
@@ -57,21 +60,20 @@ docs/               cahier des charges, diagrammes, modèle de données, rapport
 | Git | récent | `git --version` |
 | PHP | 8.2 ou plus | `php -v` |
 | Extension PHP mongodb | 2.x | `php -m` doit lister `mongodb` |
+| Extension PHP sodium (connexion JWT) | fournie avec PHP | `php -m` doit lister `sodium` ; sinon, dans `php.ini`, retirer le `;` devant `extension=sodium` |
 | Composer | 2.x | `composer --version` |
 | Symfony CLI (conseillé) | 5.x | `symfony version` |
 | Node.js | 22.9 ou plus | `node -v` |
 | MongoDB Community Server | 8 ou plus | service Windows « MongoDB » démarré |
-| mongosh | 2.x | `mongosh --version` |
+| Python | 3.10 ou plus | `python --version` |
 
-MongoDB et mongosh s'installent avec winget :
+MongoDB s'installe avec winget :
 
 ```powershell
 winget install --id MongoDB.Server -e
 ```
 
-```powershell
-winget install --id MongoDB.Shell -e
-```
+`mongosh` est facultatif pour le script Python de création ; il sert à lancer `database/init.js` ou des requêtes manuelles : `winget install --id MongoDB.Shell -e`.
 
 MongoDB Compass (interface graphique, facultatif) : `winget install --id MongoDB.Compass.Community -e`.
 
@@ -105,8 +107,38 @@ cd frontend; npm install; cd ..
 ```
 
 ```powershell
-mongosh database/init.js
+python -m pip install -r database/requirements.txt
 ```
+
+### 3 bis. Se brancher sur la base commune MongoDB Atlas
+
+**L'équipe travaille sur une seule base partagée, hébergée sur MongoDB Atlas** : tout le monde voit les
+mêmes données, y compris pendant la démo. Le cluster est créé et rempli une seule fois
+(`python database/setup_atlas.py`, adresse et mot de passe saisis de façon masquée).
+
+Ensuite, chaque membre :
+
+1. récupère l'**adresse de connexion Atlas** (`mongodb+srv://…`) auprès de l'équipe, par message privé.
+   Jamais dans GitHub, une capture d'écran ou un fichier commité ;
+2. vérifie qu'Atlas accepte son adresse IP : **Atlas > Network Access**, ajouter son IP actuelle
+   (ou l'IP de l'école). Sans ça, la connexion est refusée ;
+3. crée le fichier `backend/.env.local` (ignoré par Git) avec :
+
+   ```
+   MONGODB_URL="mongodb+srv://utilisateur:motdepasse@cluster.xxxxx.mongodb.net/?retryWrites=true&w=majority"
+   MONGODB_DB=plateforme_formation
+   ```
+
+   Les guillemets sont obligatoires (l'adresse contient des `&`). Si le mot de passe contient des
+   caractères spéciaux (`@`, `:`, `/`, `#`…), les encoder (`@` → `%40`) ou changer de mot de passe.
+4. relance le serveur Symfony : la page d'accueil doit afficher **Base MongoDB : Connectée** avec
+   les données communes (100 étudiants, 20 formateurs…).
+
+Pour lancer les scripts Python sur Atlas plutôt qu'en local, définir la variable avant :
+`$env:MONGODB_URL = "mongodb+srv://…"` puis `python database/verify_database.py`.
+
+**Sans internet** : supprimer (ou renommer) `backend/.env.local` pour revenir au MongoDB local,
+puis remplir la base locale avec `python database/create_database.py`.
 
 ### 4. Lancer l'application
 
@@ -135,10 +167,34 @@ Vérifier l'API seule : <http://127.0.0.1:8000/api/health>.
 
 Pour changer une valeur sur votre PC sans la commiter :
 
-- back : créer `backend/.env.local` (ex. `MONGODB_URL=mongodb://127.0.0.1:27018`) ;
+- back : `backend/.env.local`, qui contient l'adresse de la base Atlas (voir l'étape 3 bis) ;
 - front : copier `frontend/.env.example` en `frontend/.env`.
 
 Ces deux fichiers sont ignorés par Git.
+
+### Clés JWT (connexion), une fois par poste
+
+L'API signe les jetons de connexion avec une paire de clés propre à chaque PC (`backend/config/jwt/*.pem`, jamais commitées).
+
+1. Dans `backend/.env.local`, ajouter **sur une nouvelle ligne** une phrase secrète longue :
+   `JWT_PASSPHRASE=une_phrase_longue_et_aleatoire`. Si elle se retrouve collée à la ligne `MONGODB_DB`,
+   la base devient injoignable et la connexion renvoie une erreur 500. Si vous changez la phrase plus tard,
+   regénérer les clés avec `--overwrite`.
+2. Générer les clés depuis `backend` :
+
+```powershell
+php bin/console lexik:jwt:generate-keypair
+```
+
+Sous Windows, si la commande affiche `error:80000003:system library::No such process`, indiquer d'abord le fichier OpenSSL de PHP
+(adapter le chemin à votre installation), puis relancer :
+
+```powershell
+$env:OPENSSL_CONF = "C:\wamp64\bin\php\php8.5.0\extras\ssl\openssl.cnf"
+```
+
+Test rapide : `POST http://127.0.0.1:8000/api/login` avec le body JSON `{"email": "admin@example.test", "password": "..."}` renvoie `{"token": "..."}`.
+Ce jeton s'envoie ensuite dans l'en-tête `Authorization: Bearer <jeton>`. Il expire au bout d'une heure.
 
 ## Travailler avec Git
 
@@ -216,7 +272,8 @@ Types : `feat` (fonctionnalité), `fix` (correction), `docs`, `style` (CSS, mise
 | Une route de l'API | `backend/src/Controller/XxxController.php` (préfixe `/api/`) |
 | Authentification, rôles, accès | `backend/config/packages/security.yaml`, `backend/src/Security/` |
 | Index, données de test, requêtes de démo | `database/` |
-| Une page du site | `frontend/public/xxx.html` + `frontend/public/js/xxx.js` |
+| Une page du site | `frontend/public/xxx.html` + `frontend/public/js/pages/xxx.js` (voir [`frontend/README.md`](frontend/README.md)) |
+| Les routes attendues par le front | [`docs/api-contrat.md`](docs/api-contrat.md) |
 | Les styles communs | `frontend/public/css/style.css` |
 
 Exemple minimal de repository :
@@ -236,18 +293,34 @@ final class FormationRepository extends AbstractMongoRepository
 }
 ```
 
-Côté front, appeler l'API avec `apiFetch('/api/...')` (dans `public/js/api.js`) et afficher les
-données avec `textContent` ou `echapperHtml()`, jamais en collant du texte brut dans `innerHTML`.
+Côté front, appeler l'API avec `api('GET', '/api/...')` (dans `public/js/api.js`) et afficher les
+données avec `textContent` ou le gabarit `` html`...` `` de `public/js/ui.js`, qui échappe tout, jamais en collant du texte brut dans `innerHTML`.
 
 ## Comptes de démonstration
 
-À venir avec le script de peuplement (`database/seed.js`).
+Tous les comptes sont dans la base Atlas commune. Il n'y a pas de mode démo : on se connecte avec
+de vrais comptes, et chaque page lit et écrit les vraies données.
+
+| Rôle | Email | Mot de passe |
+|---|---|---|
+| Administrateur | `admin@example.test` | dans `database/demo_credentials.local.txt` (créé par `create_database.py`) |
+| Formateur | `formateur01@example.test` | idem |
+| Étudiant | `etudiant001@example.test` | idem |
+| Administrateur (tests du front) | `hugo.admin@moncampus.test` | dans `database/comptes-test.local.txt` |
+| Formateur (tests du front) | `formateur02@example.test` | idem |
+| Étudiant (tests du front) | `etudiant002@example.test` | idem |
+
+Les mots de passe ne sont **jamais** dans Git (fichiers `*.local.txt` ignorés) : demandez-les à la
+personne qui a créé les comptes, par message privé. Un administrateur peut aussi créer un compte
+depuis la page **Comptes** du site, ou réactiver un compte désactivé.
 
 ## Dépannage
 
 | Symptôme | Cause probable |
 |---|---|
 | Accueil : « Impossible de joindre l'API » | Le serveur Symfony n'est pas lancé sur le port 8000 |
-| Accueil : « Base MongoDB : Erreur » | Le service MongoDB est arrêté : `services.msc` > MongoDB > Démarrer |
+| Accueil : « Base MongoDB : Erreur » avec Atlas | Votre IP n'est pas autorisée (Atlas > Network Access), pas d'internet, ou adresse incorrecte dans `backend/.env.local` |
+| `bad auth : authentication failed` | Mauvais utilisateur ou mot de passe Atlas (Atlas > Database Access), ou caractère spécial non encodé |
+| Accueil : « Base MongoDB : Erreur » en local | Le service MongoDB est arrêté : `services.msc` > MongoDB > Démarrer |
 | `Class "MongoDB\Client" not found` ou `ext-mongodb` manquant | Extension PHP mongodb absente : voir l'étape 1 |
 | `mongosh` introuvable | Rouvrir le terminal après l'installation (le PATH est mis à jour) |
