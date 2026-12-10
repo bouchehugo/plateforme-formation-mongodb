@@ -38,7 +38,8 @@ function afficherEntete(utilisateur) {
     ? html`
       <span class="utilisateur-connecte text-nowrap me-xl-2">${nom} <span class="badge badge-doux-primary ms-1">${LIBELLES_ROLES[role] ?? ''}</span></span>
       <button type="button" class="btn btn-outline-secondary btn-sm text-nowrap" id="bouton-deconnexion">Se déconnecter</button>`
-    : html`<a class="btn btn-primary btn-sm" href="/connexion">Se connecter</a>`;
+    // Pas de bouton « Se connecter » sur la page de connexion elle-même.
+    : (location.pathname === '/connexion' ? '' : html`<a class="btn btn-primary btn-sm" href="/connexion">Se connecter</a>`);
 
   const entete = document.getElementById('entete');
   entete.innerHTML = html`
