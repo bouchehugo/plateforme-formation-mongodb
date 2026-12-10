@@ -193,7 +193,7 @@ async function chercherEtudiants(q) {
       + items.map((e) => html`<option value="${e.id}">${e.nom} ${e.prenom} (${e.niveau}) · ${e.email}</option>`).join('');
   } catch (erreur) {
     if (erreur.indisponible) {
-      select.innerHTML = '<option value="">Liste des étudiants pas encore disponible dans l’API</option>';
+      select.innerHTML = '<option value="">Liste des étudiants indisponible pour le moment</option>';
     } else {
       afficherErreur(erreur);
     }

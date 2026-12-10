@@ -74,7 +74,7 @@ function afficherPied() {
     pied.className = 'pied py-3 small mt-auto';
     pied.innerHTML = '<div class="container d-flex flex-wrap justify-content-between gap-2">'
       + '<span><strong>MonCampus</strong> · Gestion des formations</span>'
-      + '<span>Projet Master 1 · Base de données NoSQL MongoDB</span></div>';
+      + '<span>© 2026 MonCampus · Projet Master 1</span></div>';
   }
 }
 
