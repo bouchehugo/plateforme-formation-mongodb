@@ -28,7 +28,8 @@ try {
   document.getElementById('filtre-categorie').insertAdjacentHTML('beforeend', categories.map((c) => html`<option>${c}</option>`).join(''));
   document.getElementById('liste-categories').innerHTML = categories.map((c) => html`<option>${c}</option>`).join('');
 } catch (erreur) {
-  afficherErreur(erreur);
+  // Route pas encore codée : on garde simplement le filtre « Toutes ».
+  if (!erreur.indisponible) afficherErreur(erreur);
 }
 
 // ---------- Liste ----------
@@ -114,7 +115,8 @@ async function inscrire(f, bouton) {
   if (!ok) return;
   await pendant(bouton, async () => {
     try {
-      await api('POST', `/api/formations/${f.id}/inscriptions`);
+      // POST /api/inscriptions : l'API inscrit toujours l'étudiant connecté lui-même.
+      await api('POST', '/api/inscriptions', { formationId: f.id });
       notifier('Inscription enregistrée. Retrouvez-la dans « Mes inscriptions ».');
       bootstrap.Modal.getInstance(document.getElementById('modale-detail'))?.hide();
       liste.recharger();
@@ -128,7 +130,7 @@ async function inscrire(f, bouton) {
 
 let formulaire;
 if (estAdmin) {
-  const formateurs = await api('GET', `/api/formateurs${query({ parPage: 100, tri: 'nom', statut: 'actif' })}`).catch((e) => { afficherErreur(e); return { items: [] }; });
+  const formateurs = await api('GET', `/api/formateurs${query({ parPage: 100, tri: 'nom', statut: 'actif' })}`).catch((e) => { if (!e.indisponible) afficherErreur(e); return { items: [] }; });
   document.getElementById('formateurId').insertAdjacentHTML('beforeend',
     formateurs.items.map((f) => html`<option value="${f.id}">${f.nom} ${f.prenom} · ${f.specialite}</option>`).join(''));
 
@@ -148,21 +150,22 @@ async function chargerInscrits() {
   const contenu = document.getElementById('contenu-inscrits');
   contenu.innerHTML = '<p class="text-body-secondary">Chargement…</p>';
   try {
-    const { items } = await api('GET', `/api/formations/${formationInscrits.id}/inscriptions`);
-    const actives = items.filter((i) => i.statut === 'active').length;
+    // GET /api/formations/{id}/inscrits : inscriptions actives avec le nom de l'étudiant (pipeline $lookup côté API).
+    const { inscrits: items, moyenne } = await api('GET', `/api/formations/${formationInscrits.id}/inscrits`);
+    const actives = items.length;
     contenu.innerHTML = items.length
       ? html`
-        <p class="small text-body-secondary">${actives} inscription${actives > 1 ? 's' : ''} active${actives > 1 ? 's' : ''} sur ${formationInscrits.capaciteMax} place${formationInscrits.capaciteMax > 1 ? 's' : ''}.</p>
+        <p class="small text-body-secondary">${actives} inscription${actives > 1 ? 's' : ''} active${actives > 1 ? 's' : ''} sur ${formationInscrits.capaciteMax} place${formationInscrits.capaciteMax > 1 ? 's' : ''} · moyenne ${formatNote(moyenne)}.</p>
         <div class="table-responsive"><table class="table table-sm align-middle">
           <thead><tr><th scope="col">Étudiant</th><th scope="col">Niveau</th><th scope="col">Inscrit le</th><th scope="col">Statut</th><th scope="col" class="nombre">Note</th><th scope="col"></th></tr></thead>
           <tbody>${brut(items.map((i) => html`
             <tr>
-              <td>${i.etudiant?.prenom} ${i.etudiant?.nom}<br><span class="small text-body-secondary">${i.etudiant?.email}</span></td>
-              <td>${i.etudiant?.niveau}</td>
+              <td>${i.prenom} ${i.nom}<br><span class="small text-body-secondary">${i.email}</span></td>
+              <td>${i.niveau}</td>
               <td>${formatDate(i.dateInscription)}</td>
-              <td>${badgeStatut(i.statut)}</td>
+              <td>${badgeStatut('active')}</td>
               <td class="nombre">${formatNote(i.note)}</td>
-              <td class="text-end">${brut(i.statut === 'active' ? html`<button type="button" class="btn btn-sm btn-outline-danger" data-annuler="${i.id}">Annuler</button>` : '')}</td>
+              <td class="text-end"><button type="button" class="btn btn-sm btn-outline-danger" data-annuler="${i.inscriptionId}">Annuler</button></td>
             </tr>`).join(''))}</tbody>
         </table></div>`
       : '<p class="text-body-secondary mb-0">Aucun étudiant inscrit pour l’instant.</p>';
@@ -188,7 +191,11 @@ async function chercherEtudiants(q) {
     select.innerHTML = '<option value="">Choisir un étudiant…</option>'
       + items.map((e) => html`<option value="${e.id}">${e.nom} ${e.prenom} (${e.niveau}) · ${e.email}</option>`).join('');
   } catch (erreur) {
-    afficherErreur(erreur);
+    if (erreur.indisponible) {
+      select.innerHTML = '<option value="">Liste des étudiants pas encore disponible dans l’API</option>';
+    } else {
+      afficherErreur(erreur);
+    }
   }
 }
 
@@ -204,7 +211,7 @@ if (estAdmin) {
     }
     await pendant(e.submitter ?? e.target.querySelector('[type=submit]'), async () => {
       try {
-        await api('POST', `/api/formations/${formationInscrits.id}/inscriptions`, { etudiantId });
+        await api('POST', '/api/inscriptions', { formationId: formationInscrits.id, etudiantId });
         notifier('Étudiant inscrit.');
         e.target.reset();
         chargerInscrits();
@@ -221,7 +228,7 @@ if (estAdmin) {
     const ok = await confirmer({ titre: 'Annuler l’inscription', message: 'Annuler cette inscription ? La place sera libérée.', bouton: 'Annuler l’inscription' });
     if (!ok) return;
     try {
-      await api('POST', `/api/inscriptions/${bouton.dataset.annuler}/annulation`);
+      await api('PATCH', `/api/inscriptions/${bouton.dataset.annuler}/annulation`);
       notifier('Inscription annulée.');
       chargerInscrits();
       liste.recharger();

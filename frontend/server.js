@@ -8,8 +8,6 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 const PORT = process.env.PORT || 3000;
 const API_URL = process.env.API_URL || 'http://127.0.0.1:8000';
-// Données de démonstration quand une route de l'API n'existe pas encore : auto | on | off (voir docs/api-contrat.md).
-const MODE_DEMO = ['auto', 'on', 'off'].includes(process.env.MODE_DEMO) ? process.env.MODE_DEMO : 'auto';
 
 const app = express();
 
@@ -19,10 +17,10 @@ app.use('/vendor/chart.js', express.static(path.join(__dirname, 'node_modules/ch
 // Police Plus Jakarta Sans de la charte MonCampus, servie en local elle aussi.
 app.use('/vendor/police', express.static(path.join(__dirname, 'node_modules/@fontsource/plus-jakarta-sans')));
 
-// Donne l'adresse de l'API et le mode démo aux scripts du navigateur (voir public/js/api.js).
+// Donne l'adresse de l'API aux scripts du navigateur (voir public/js/api.js).
 app.get('/config.js', (req, res) => {
   res.type('application/javascript');
-  res.send(`window.APP_CONFIG = ${JSON.stringify({ apiUrl: API_URL, modeDemo: MODE_DEMO })};`);
+  res.send(`window.APP_CONFIG = ${JSON.stringify({ apiUrl: API_URL })};`);
 });
 
 // Pages du site : public/index.html est servie sur "/", public/connexion.html sur "/connexion", etc.
@@ -40,5 +38,5 @@ app.listen(PORT, (erreur) => {
       : `Impossible de démarrer le front : ${erreur.message}`);
     process.exit(1);
   }
-  console.log(`Front démarré : http://localhost:${PORT}  (API : ${API_URL}, mode démo : ${MODE_DEMO})`);
+  console.log(`Front démarré : http://localhost:${PORT}  (API : ${API_URL})`);
 });

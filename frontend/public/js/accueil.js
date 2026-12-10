@@ -34,7 +34,7 @@ async function chargerEtat() {
   const API_URL = window.APP_CONFIG.apiUrl;
 
   try {
-    // Appel direct (sans le mode démo de js/api.js) : cette page doit montrer l'état réel de l'API.
+    // Appel direct, sans connexion : /api/health est public et répond 503 si MongoDB est injoignable.
     const reponse = await fetch(`${API_URL}/api/health`, { headers: { Accept: 'application/json' } });
     const status = reponse.status;
     const data = await reponse.json().catch(() => null);

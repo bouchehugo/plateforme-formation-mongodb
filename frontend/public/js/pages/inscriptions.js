@@ -32,7 +32,7 @@ document.getElementById('lignes').addEventListener('click', async (e) => {
   const ok = await confirmer({ titre: 'Annuler l’inscription', message: 'Annuler cette inscription ? La place sera libérée.', bouton: 'Annuler l’inscription' });
   if (!ok) return;
   try {
-    await api('POST', `/api/inscriptions/${bouton.dataset.annuler}/annulation`);
+    await api('PATCH', `/api/inscriptions/${bouton.dataset.annuler}/annulation`);
     notifier('Inscription annulée.');
     liste.recharger();
   } catch (erreur) {

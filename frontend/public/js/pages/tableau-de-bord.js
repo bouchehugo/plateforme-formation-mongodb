@@ -86,6 +86,16 @@ try {
         </li>`).join(''))}</ol>`
     : '<p class="text-body-secondary mb-0">Aucune note attribuée pour l’instant.</p>';
 } catch (e) {
-  document.getElementById('chiffres').innerHTML = '<div class="col-12"><div class="alert alert-danger mb-0">Impossible de charger les statistiques.</div></div>';
-  afficherErreur(e);
+  if (e.indisponible) {
+    // Les pipelines d'agrégation des statistiques ne sont pas encore codés dans l'API.
+    document.getElementById('chiffres').innerHTML = html`<div class="col-12"><div class="alert alert-secondary mb-0">${e.message}</div></div>`;
+    document.querySelectorAll('.zone-graphique').forEach((zone) => {
+      zone.innerHTML = '<p class="text-body-secondary small mb-0">En attente de la route /api/statistiques.</p>';
+      zone.style.minHeight = 'auto';
+      zone.style.height = 'auto';
+    });
+  } else {
+    document.getElementById('chiffres').innerHTML = '<div class="col-12"><div class="alert alert-danger mb-0">Impossible de charger les statistiques.</div></div>';
+    afficherErreur(e);
+  }
 }

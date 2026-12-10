@@ -1,5 +1,7 @@
-// Espace étudiant : ses inscriptions, ses notes et sa moyenne générale (GET /api/mes-inscriptions).
-// L'API ne renvoie que les inscriptions de l'étudiant connecté : il ne peut pas voir les notes des autres.
+// Espace étudiant : ses inscriptions, ses notes et sa moyenne générale.
+// - GET /api/inscriptions/moi : ses inscriptions avec le titre et les dates de la formation ($lookup côté API) ;
+// - GET /api/notes/moi : ses notes et sa moyenne générale ($group / $avg côté API).
+// L'API ne renvoie que les données de l'étudiant connecté : il ne peut pas voir les notes des autres.
 import { api } from '../api.js';
 import { initPage } from '../layout.js';
 import { html, brut, badgeStatut, formatDate, formatNote, confirmer, notifier, afficherErreur } from '../ui.js';
@@ -10,10 +12,10 @@ const corps = document.getElementById('lignes');
 
 async function charger() {
   try {
-    const { items, moyenne } = await api('GET', '/api/mes-inscriptions');
-    document.getElementById('moyenne').textContent = formatNote(moyenne);
+    const [items, notes] = await Promise.all([api('GET', '/api/inscriptions/moi'), api('GET', '/api/notes/moi')]);
+    document.getElementById('moyenne').textContent = formatNote(notes.moyenneGenerale);
     document.getElementById('nb-actives').textContent = items.filter((i) => i.statut === 'active').length;
-    document.getElementById('nb-notes').textContent = items.filter((i) => i.statut === 'active' && i.note !== null).length;
+    document.getElementById('nb-notes').textContent = notes.nombreNotes;
 
     if (!items.length) {
       corps.innerHTML = '<tr><td colspan="6" class="text-center py-4 text-body-secondary">Aucune inscription. <a href="/formations">Voir les formations</a></td></tr>';
@@ -21,15 +23,16 @@ async function charger() {
     }
     const maintenant = new Date();
     corps.innerHTML = items.map((i) => {
-      const annulable = i.statut === 'active' && new Date(i.formation?.dateDebut) > maintenant;
+      // L'annulation est possible jusqu'à la date de début (l'API le vérifie aussi, règle RG08).
+      const annulable = i.statut === 'active' && new Date(i.dateDebut) > maintenant;
       return html`
         <tr>
-          <td class="fw-semibold">${i.formation?.titre}</td>
-          <td class="small text-nowrap">${formatDate(i.formation?.dateDebut)}<br><span class="text-body-secondary">au ${formatDate(i.formation?.dateFin)}</span></td>
+          <td class="fw-semibold">${i.titre}<br><span class="small text-body-secondary fw-normal">${i.categorie}</span></td>
+          <td class="small text-nowrap">${formatDate(i.dateDebut)}<br><span class="text-body-secondary">au ${formatDate(i.dateFin)}</span></td>
           <td>${formatDate(i.dateInscription)}</td>
           <td>${badgeStatut(i.statut)}</td>
           <td class="nombre fw-semibold">${formatNote(i.note)}</td>
-          <td class="text-end">${brut(annulable ? html`<button type="button" class="btn btn-sm btn-outline-danger" data-annuler="${i.id}" data-titre="${i.formation?.titre}">Annuler</button>` : '')}</td>
+          <td class="text-end">${brut(annulable ? html`<button type="button" class="btn btn-sm btn-outline-danger" data-annuler="${i.id}" data-titre="${i.titre}">Annuler</button>` : '')}</td>
         </tr>`;
     }).join('');
   } catch (erreur) {
@@ -48,7 +51,7 @@ corps.addEventListener('click', async (e) => {
   });
   if (!ok) return;
   try {
-    await api('POST', `/api/inscriptions/${bouton.dataset.annuler}/annulation`);
+    await api('PATCH', `/api/inscriptions/${bouton.dataset.annuler}/annulation`);
     notifier('Inscription annulée.');
     charger();
   } catch (erreur) {
