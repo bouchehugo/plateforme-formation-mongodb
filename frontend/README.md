@@ -26,20 +26,24 @@ Pour changer une couleur partout, modifier uniquement sa variable `--mc-*`.
 
 ## Pages
 
-| Page | Rôle | Ce qu'on y fait | Routes API utilisées |
-|---|---|---|---|
-| `/` | public | État de l'API et de MongoDB | `/api/health` |
-| `/connexion` | public | Connexion, redirection selon le rôle | `POST /api/login`, `/api/me` |
-| `/tableau-de-bord` | admin | Chiffres clés, 3 graphiques, top 5 formations et étudiants | `/api/statistiques` |
-| `/etudiants` | admin | Liste, recherche, filtre niveau/statut, tri, ajout, modification, suppression | `/api/etudiants` |
-| `/formateurs` | admin | Liste, recherche, ajout, modification, suppression, formations de chacun | `/api/formateurs` |
-| `/formations` | tous | Catalogue, recherche, filtres, tri, fiche ; étudiant : s'inscrire ; admin : CRUD, inscrits, inscrire, annuler | `/api/formations`, `/api/formations/{id}/inscriptions` |
-| `/inscriptions` | admin | Toutes les inscriptions, recherche, filtre statut, annulation | `/api/inscriptions` |
-| `/mes-inscriptions` | étudiant | Ses inscriptions, ses notes, sa moyenne, annulation avant le début | `/api/mes-inscriptions` |
-| `/espace-formateur` | formateur | Ses formations, leurs inscrits, saisie des notes (0 à 20) | `/api/formateur/formations`, `PUT /api/inscriptions/{id}/note` |
+Le front n'affiche que les **vraies données** de la base MongoDB Atlas (pas de mode démo).
+Quand la route d'une page n'est pas encore codée dans l'API, la page affiche « Pas encore disponible »
+avec le nom de la route ; elle fonctionne dès que la route existe (voir l'état dans `docs/api-contrat.md`).
+
+| Page | Rôle | Ce qu'on y fait | Routes API | État |
+|---|---|---|---|---|
+| `/` | public | État de l'API et de MongoDB | `/api/health` | ✅ |
+| `/connexion` | public | Connexion, redirection selon le rôle | `POST /api/login`, `/api/me` | ✅ |
+| `/comptes` | admin | Comptes de connexion : liste, recherche, création, activation, suppression | `/api/utilisateurs` | ✅ |
+| `/mes-inscriptions` | étudiant | Ses inscriptions, ses notes, sa moyenne, annulation avant le début | `/api/inscriptions/moi`, `/api/notes/moi`, `PATCH …/annulation` | ✅ |
+| `/formations` | tous | Catalogue, fiche ; étudiant : s'inscrire ; admin : CRUD, inscrits, inscrire, annuler | `/api/formations`, `POST /api/inscriptions`, `/api/formations/{id}/inscrits` | Liste à coder |
+| `/espace-formateur` | formateur | Ses formations, leurs inscrits, saisie des notes (0 à 20) | `/api/formateur/formations`, `/inscrits`, `PUT …/note` | Liste à coder |
+| `/etudiants` | admin | Liste, recherche, filtres, ajout, modification, suppression | `/api/etudiants` | Liste à coder |
+| `/formateurs` | admin | Liste, recherche, ajout, modification, suppression | `/api/formateurs` | Liste à coder |
+| `/inscriptions` | admin | Toutes les inscriptions, filtre statut, annulation | `GET /api/inscriptions` | À coder |
+| `/tableau-de-bord` | admin | Chiffres clés, 3 graphiques, top 5 formations et étudiants | `/api/statistiques` | À coder |
 
 Une page réservée à un rôle renvoie les autres vers leur propre espace.
-
 ## Organisation du code
 
 ```
@@ -47,14 +51,13 @@ public/
   *.html                 une page = un fichier HTML + un script dans js/pages/
   css/style.css          styles communs (Bootstrap fait l'essentiel)
   js/
-    api.js               appels à l'API : jeton JWT, erreurs, retour à la connexion sur 401, mode démo
+    api.js               appels à l'API : jeton JWT, erreurs, retour à la connexion sur 401, routes pas encore codées
     session.js           jeton et utilisateur connecté (sessionStorage), rôle
-    layout.js            menu selon le rôle, contrôle d'accès des pages, badge Démo
+    layout.js            menu selon le rôle, contrôle d'accès des pages
     ui.js                échappement (équivalent de htmlspecialchars), formats, messages, confirmation, pagination
     liste.js             liste paginée réutilisable : recherche, filtres, tri par colonne
     formulaire-modale.js formulaire d'ajout / modification dans une fenêtre, erreurs par champ
     pages/               le script de chaque page
-    demo/                données et fausse API du mode démo
 ```
 
 Ajouter une page : copier une page existante (par exemple `etudiants.html` et `js/pages/etudiants.js`),
@@ -72,33 +75,24 @@ appeler `await initPage({ roles: ['admin'] })` en premier, puis ajouter le lien 
   évitent des allers-retours, mais **la vraie sécurité est dans l'API** : elle refait toutes les vérifications.
 - **Redirection** : après connexion, `?retour=` n'accepte qu'un chemin interne (pas de redirection vers un autre site).
 
-## Mode démo
+## Comptes de test
 
-Tant qu'une route n'existe pas dans l'API, le front utilise des données de démonstration identiques
-à celles de `database/create_database.py` (100 étudiants, 20 formateurs, 30 formations, 200 inscriptions)
-et une fausse API qui applique les mêmes règles de gestion. Un badge **Démo** apparaît alors dans le menu.
-Dès qu'une route est codée côté Symfony, la page utilise les vraies données, sans rien changer au front.
+Créés dans la base Atlas commune par la route `POST /api/utilisateurs` : un administrateur
+(`hugo.admin@moncampus.test`), un formateur (`formateur02@example.test`) et un étudiant
+(`etudiant002@example.test`). Le mot de passe est dans `database/comptes-test.local.txt`, sur le poste
+qui les a créés, jamais dans Git. Tout administrateur peut créer d'autres comptes depuis la page **Comptes**.
 
-Réglage dans `frontend/.env` (copier `.env.example`) : `MODE_DEMO=auto` (défaut), `on` ou `off`.
-Comptes de démo : `admin@example.test`, `formateur01@example.test`, `etudiant001@example.test`, mot de passe `demo`.
+## Tests fonctionnels
 
-## Tests fonctionnels réalisés (mode démo)
-
-| Test | Résultat attendu | OK |
-|---|---|---|
-| Connexion avec un mauvais mot de passe | « Email ou mot de passe incorrect. » | ✅ |
-| Connexion admin / formateur / étudiant | Arrivée sur le tableau de bord / mes formations / le catalogue | ✅ |
-| Étudiant qui ouvre `/etudiants` | Renvoyé vers `/formations` | ✅ |
-| Ajout d'un étudiant avec un email déjà utilisé | Message sous le champ email | ✅ |
-| Prénom saisi `<b>Léa</b>` | Affiché en texte, pas en gras | ✅ |
-| Recherche « dupont », filtre niveau M2, tri par email | Résultats filtrés et triés | ✅ |
-| Suppression d'un étudiant qui a des inscriptions actives | Refusée avec un message | ✅ |
-| Formation avec date de fin avant la date de début | Refusée, message sous le champ | ✅ |
-| 3e inscription sur une formation de capacité 2 | « Cette formation est complète. » | ✅ |
-| Suppression d'une formation qui a des inscriptions | Refusée, proposition d'archiver | ✅ |
-| Suppression d'un formateur responsable de formations | Refusée avec un message | ✅ |
-| Étudiant : inscription, puis annulation | Badge « Inscrit », puis inscription « Annulée » | ✅ |
-| Formateur : note 21 puis 15,5 | 21 refusée, 15,5 enregistrée et moyenne mise à jour | ✅ |
-| Tableau de bord | 6 chiffres clés, 3 graphiques, top 5 étudiants | ✅ |
-
-À refaire avec la vraie API (`MODE_DEMO=off`) quand les routes Symfony seront codées.
+| Test | Résultat attendu |
+|---|---|
+| Connexion avec un mauvais mot de passe | « Email ou mot de passe incorrect. » |
+| Connexion admin / formateur / étudiant | Arrivée sur le tableau de bord / mes formations / le catalogue |
+| Étudiant qui ouvre `/comptes` | Renvoyé vers son espace (et l'API répond 403) |
+| Étudiant : mes inscriptions | Ses inscriptions et sa moyenne, lues dans Atlas |
+| Étudiant : annulation avant la date de début | Inscription « Annulée », place rendue |
+| Formateur : note 21 puis 15,5 | 21 refusée, 15,5 enregistrée |
+| Admin : création d'un compte avec un email déjà utilisé | Refusée (409) avec un message |
+| Admin : désactivation d'un compte | Le compte ne peut plus se connecter |
+| Prénom saisi `<b>Léa</b>` | Affiché en texte, pas en gras |
+| Page dont la route n'est pas codée | « Pas encore disponible : la route … » au lieu d'une erreur |

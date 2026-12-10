@@ -4,9 +4,8 @@ Ce document liste les routes que le front appelle, avec le format exact des requ
 Le front est écrit pour ce contrat : si une route le respecte, la page correspondante fonctionne sans
 autre modification.
 
-Tant qu'une route n'existe pas encore dans Symfony, le front utilise des **données de démonstration**
-(voir « Mode démo » en bas). Une fois la route codée, les vraies données remplacent la démo
-automatiquement.
+Les routes marquées **À coder** dans « État des routes » ne sont pas encore dans Symfony : les coder en
+suivant ce document suffit pour que la page correspondante fonctionne.
 
 ## Règles générales
 
@@ -39,27 +38,35 @@ Le front affiche `message` dans une alerte, et chaque entrée de `erreurs` sous 
 
 **Routes pas encore codées** : `App\EventListener\ApiExceptionListener` ajoute `"routeInconnue": true`
 quand aucune route ne correspond (404) ou qu'elle existe pour une autre méthode HTTP (405). Le front
-comprend alors « route pas encore codée » et, en mode démo `auto`, utilise ses données de démo.
+affiche alors « Pas encore disponible » au lieu d'une erreur.
 Les vraies erreurs des contrôleurs (« Formation introuvable. »…) n'ont pas ce champ.
 
-## Écarts entre ce contrat et l'API codée (à harmoniser)
+## État des routes
 
-La branche de Ben (fusionnée) a codé ces routes avec un chemin ou un format différent du contrat.
-Tant que l'écart existe, la page concernée reste en démo. Il faut **choisir l'un des deux** :
-adapter la route Symfony au contrat, ou adapter la page du front à la route.
+Le front n'a **pas de mode démo** : il n'affiche que les vraies données de la base MongoDB Atlas.
+Une page dont la route n'est pas encore codée affiche « Pas encore disponible : la route … n'est pas
+encore codée dans l'API », et fonctionne dès que la route existe, en respectant ce contrat.
 
-| Fonction | Contrat (attendu par le front) | API codée | Différence |
-|---|---|---|---|
-| S'inscrire / inscrire un étudiant | `POST /api/formations/{id}/inscriptions` | `POST /api/inscriptions` + `{"formationId"}` | chemin |
-| Annuler une inscription | `POST /api/inscriptions/{id}/annulation` | `PATCH` sur le même chemin | méthode |
-| Mes inscriptions et ma moyenne | `GET /api/mes-inscriptions` → `{items, moyenne}` | `GET /api/inscriptions/moi` + `GET /api/notes/moi` | chemin et format |
-| Inscrits d'une formation | `GET /api/formations/{id}/inscriptions` → `{items}` | `GET /api/formations/{id}/inscrits` → `{formation, moyenne, inscrits}` | chemin et format |
-| Utilisateur connecté | `/api/me` avec `nom`, `prenom` | `/api/me` sans `nom` ni `prenom` | le menu affiche l'email à la place |
-| Tous les documents | `"id": "…"` | `"_id": "…"` (`Bson::versJson`) | nom du champ identifiant |
+| Fonction | Route | État |
+|---|---|---|
+| Connexion, utilisateur connecté | `POST /api/login`, `GET /api/me` | Codée (Ben), branchée |
+| Comptes de connexion (admin) | `GET`, `POST /api/utilisateurs`, `PATCH /api/utilisateurs/{id}/statut`, `DELETE /api/utilisateurs/{id}` | Codée (Ben), branchée : page **Comptes** |
+| S'inscrire / inscrire un étudiant | `POST /api/inscriptions` `{"formationId", "etudiantId"?}` | Codée (Ben), branchée |
+| Annuler une inscription | `PATCH /api/inscriptions/{id}/annulation` | Codée (Ben), branchée |
+| Noter | `PUT /api/inscriptions/{id}/note` `{"note"}` | Codée (Ben), branchée |
+| Mes inscriptions, mes notes, ma moyenne | `GET /api/inscriptions/moi`, `GET /api/notes/moi` | Codée (Ben), branchée : page **Mes inscriptions** |
+| Inscrits d'une formation | `GET /api/formations/{id}/inscrits` → `{formation, moyenne, inscrits}` | Codée (Ben), branchée |
+| Supprimer étudiant, formateur, formation | `DELETE /api/etudiants/{id}`, `/api/formateurs/{id}`, `/api/formations/{id}` | Codée (Ben), branchée |
+| Archiver une formation | `PATCH /api/formations/{id}/archivage` | Codée (Ben), pas encore de bouton |
+| Lister, créer, modifier les étudiants | `GET`, `POST /api/etudiants`, `GET`, `PUT /api/etudiants/{id}` | **À coder** (Étudiant 1) |
+| Lister, créer, modifier les formateurs | `GET`, `POST /api/formateurs`, `GET`, `PUT /api/formateurs/{id}` | **À coder** (Étudiant 1) |
+| Catalogue, création et modification des formations | `GET`, `POST /api/formations`, `GET /api/formations/categories`, `GET`, `PUT /api/formations/{id}` | **À coder** (Étudiant 1) |
+| Toutes les inscriptions (admin) | `GET /api/inscriptions` | **À coder** (Étudiant 1) |
+| Formations du formateur connecté | `GET /api/formateur/formations` | **À coder** |
+| Statistiques du tableau de bord | `GET /api/statistiques` | **À coder** (Étudiant 1, pipelines d'agrégation) |
 
-Déjà conformes : `DELETE /api/etudiants/{id}`, `/api/formateurs/{id}`, `/api/formations/{id}`, `PUT /api/inscriptions/{id}/note`, `POST /api/login`.
-En plus du contrat : `/api/utilisateurs` (gestion des comptes), `PATCH /api/formations/{id}/archivage`.
-
+Les réponses de l'API utilisent `_id` pour l'identifiant : le front ajoute automatiquement `id` (même valeur).
+`/api/me` ne renvoie pas encore `nom` et `prenom` : le menu affiche l'email à la place.
 ## Authentification (Étudiant 2)
 
 | Méthode | Route | Accès | Corps / réponse |
@@ -127,9 +134,9 @@ POST / PUT reçoivent les champs de la formation, avec `formateurId` au lieu de 
 | Méthode | Route | Accès |
 |---|---|---|
 | GET | `/api/inscriptions?q=&statut=&formationId=&etudiantId=&page=&parPage=` | admin |
-| GET | `/api/formations/{id}/inscriptions` | admin, ou formateur responsable |
-| POST | `/api/formations/{id}/inscriptions` | étudiant (lui-même, corps vide) ou admin (`{ "etudiantId" }`) |
-| POST | `/api/inscriptions/{id}/annulation` | admin, ou l'étudiant concerné avant la date de début |
+| GET | `/api/formations/{id}/inscrits` | admin, ou formateur responsable → `{ formation, moyenne, inscrits: [{ inscriptionId, etudiantId, nom, prenom, email, niveau, note, dateInscription }] }` |
+| POST | `/api/inscriptions` | étudiant `{ "formationId" }` (lui-même) ou admin `{ "formationId", "etudiantId" }` |
+| PATCH | `/api/inscriptions/{id}/annulation` | admin, ou l'étudiant concerné avant la date de début |
 | PUT | `/api/inscriptions/{id}/note` | formateur responsable de la formation : `{ "note": 14.5 }` (0 à 20) |
 
 Une inscription :
@@ -149,7 +156,8 @@ formation complète, 403 pour une annulation après la date de début ou une not
 
 | Méthode | Route | Accès | Réponse |
 |---|---|---|---|
-| GET | `/api/mes-inscriptions` | étudiant | `{ "items": [inscription…], "moyenne": 13.2 }` (moyenne des notes attribuées, `null` s'il n'y en a pas) |
+| GET | `/api/inscriptions/moi` | étudiant | `[{ _id, statut, dateInscription, dateAnnulation, note, formationId, titre, categorie, dateDebut, dateFin }]` |
+| GET | `/api/notes/moi` | étudiant | `{ moyenneGenerale, nombreNotes, notes: [...] }` |
 | GET | `/api/formateur/formations` | formateur | `{ "items": [ { …formation, "nbInscrits": 12, "moyenne": 12.8 } ] }` |
 
 ## Statistiques (Étudiant 1 : pipelines d'agrégation)
@@ -170,20 +178,3 @@ formation complète, 403 pour une annulation après la date de début ou une not
 
 `inscriptionsParFormation` compte les inscriptions actives ($match, $group, $lookup, $unwind, $project).
 `topFormations` et `topEtudiants` en gardent 5 ($sort, $limit).
-
-## Mode démo du front
-
-Réglage `MODE_DEMO` dans `frontend/.env` :
-
-- `auto` (défaut) : le front appelle l'API ; si la route n'existe pas encore (`"routeInconnue": true`)
-  ou si l'API est éteinte, il répond avec ses données de démonstration et affiche un badge **Démo** dans le menu ;
-- `on` : toujours les données de démonstration ;
-- `off` : jamais, pour vérifier que l'API répond vraiment.
-
-Comptes de démonstration du front (mot de passe `demo`, connexion locale sans l'API : ces comptes
-n'ont pas ce mot de passe dans MongoDB). Avec un autre mot de passe, la connexion passe par la vraie API :
-`admin@example.test`, `formateur01@example.test`, `etudiant001@example.test`.
-
-Les données de démo sont générées dans le navigateur, sur le modèle de `database/create_database.py`.
-Les modifications (ajout, inscription, note…) sont gardées dans le navigateur jusqu'au bouton
-« Réinitialiser la démo » du menu.

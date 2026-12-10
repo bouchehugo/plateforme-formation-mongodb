@@ -5,8 +5,9 @@
 Thumbs.db
 .DS_Store
 
-# Identifiants de démonstration générés localement
+# Identifiants générés localement (comptes de démonstration et de test) : jamais sur GitHub
 database/demo_credentials.local.txt
+*.local.txt
 database/__pycache__/
 .venv/
 
