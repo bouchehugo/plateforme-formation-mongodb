@@ -2,14 +2,16 @@
 
 | Livrable | Emplacement | Responsable |
 |---|---|---|
-| Cahier des charges | `cahier-des-charges/` | Étudiants 1 et 2 |
-| Diagramme des cas d'utilisation | `diagrammes/` | Étudiants 1 et 2 |
+| Cahier des charges et diagrammes UML | `cahier-des-charges/` | Étudiants 1 et 2 |
 | Modèle de données MongoDB | `modele-donnees.md` + `diagrammes/` | Étudiant 1 |
+| Index et mesure des performances | `index-et-performances.md` | Étudiant 1 |
+| Contrat de l'API (routes, formats, erreurs) | `api-contrat.md` | Étudiants 2 et 3 |
 | Rapport technique (15 à 25 pages) | `rapport/` | Tous, coordonné par l'Étudiant 3 |
-| Présentation de soutenance | `soutenance/` | Tous |
+| Présentation de soutenance | `rapport/` | Tous |
 
-Le cahier des charges et les diagrammes se font sur la branche `docs/cahier-des-charges`,
-puis une Pull Request vers `develop`.
+Le cahier des charges et les diagrammes ont été réalisés sur la branche `docs/cahier-des-charges`,
+puis fusionnés dans `develop`. Il a été mis à jour à la fin du projet pour correspondre à la version
+finale : base MongoDB Atlas, transactions, décisions retenues sur les règles de gestion.
 
-Les diagrammes sont exportés en PNG ou SVG ici, avec leur fichier source (draw.io, PlantUML...)
-pour pouvoir les modifier plus tard.
+Le diagramme du modèle de données est exporté en PNG, avec sa source Mermaid (`diagrammes/modele_mongodb.mmd`)
+pour pouvoir le modifier.

@@ -27,12 +27,12 @@ Pour changer une couleur partout, modifier uniquement sa variable `--mc-*`.
 ## Pages
 
 Le front n'affiche que les **vraies données** de la base MongoDB Atlas (pas de mode démo).
-Toutes les pages sont branchées sur l'API (état des routes dans `docs/api-contrat.md`). Si une route
-manquait, la page afficherait « Pas encore disponible » avec le nom de la route, au lieu d'une erreur.
+Toutes les pages sont branchées sur l'API (état des routes dans `docs/api-contrat.md`). Aucun message
+affiché ne contient de vocabulaire technique : `api.js` remplace un éventuel message technique par un message générique.
 
 | Page | Rôle | Ce qu'on y fait | Routes API | État |
 |---|---|---|---|---|
-| `/` | public | État de l'API et de MongoDB | `/api/health` | ✅ |
+| `/` | public | « MonCampus en chiffres » : étudiants, formateurs, formations, inscriptions, et disponibilité du service | `/api/health` | ✅ |
 | `/connexion` | public | Connexion, redirection selon le rôle | `POST /api/login`, `/api/me` | ✅ |
 | `/comptes` | admin | Comptes de connexion : liste, recherche, création, activation, suppression | `/api/utilisateurs` | ✅ |
 | `/mes-inscriptions` | étudiant | Ses inscriptions, ses notes, sa moyenne, annulation avant le début | `/api/inscriptions/moi`, `/api/notes/moi`, `PATCH …/annulation` | ✅ |
@@ -51,7 +51,7 @@ public/
   *.html                 une page = un fichier HTML + un script dans js/pages/
   css/style.css          styles communs (Bootstrap fait l'essentiel)
   js/
-    api.js               appels à l'API : jeton JWT, erreurs, retour à la connexion sur 401, routes pas encore codées
+    api.js               appels à l'API : jeton JWT, erreurs lisibles, retour à la connexion sur 401
     session.js           jeton et utilisateur connecté (sessionStorage), rôle
     layout.js            menu selon le rôle, contrôle d'accès des pages
     ui.js                échappement (équivalent de htmlspecialchars), formats, messages, confirmation, pagination
@@ -95,4 +95,7 @@ qui les a créés, jamais dans Git. Tout administrateur peut créer d'autres com
 | Admin : création d'un compte avec un email déjà utilisé | Refusée (409) avec un message |
 | Admin : désactivation d'un compte | Le compte ne peut plus se connecter |
 | Prénom saisi `<b>Léa</b>` | Affiché en texte, pas en gras |
-| Page dont la route n'est pas codée | « Pas encore disponible : la route … » au lieu d'une erreur |
+| Admin : inscrire un étudiant à une formation complète | Refusé : « Formation complète : plus aucune place disponible. » |
+| Admin : supprimer une formation qui a des inscriptions | Refusé, avec la proposition de l'archiver |
+| Étudiant : catalogue | Uniquement les formations publiées et à venir |
+| Non connecté qui ouvre `/inscriptions` | Page de connexion, puis retour sur Inscriptions après connexion |
