@@ -9,6 +9,8 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpKernel\Event\ExceptionEvent;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use Symfony\Component\HttpKernel\KernelEvents;
+use Symfony\Component\Routing\Exception\MethodNotAllowedException;
+use Symfony\Component\Routing\Exception\ResourceNotFoundException;
 use Symfony\Component\Validator\Exception\ValidationFailedException;
 
 /**
@@ -71,6 +73,13 @@ final class ApiExceptionListener
             $code = 500;
             $message = 'Erreur interne du serveur.';
             $this->logger->error('Erreur API non gérée', ['exception' => $erreur]);
+        }
+
+        // Route pas encore codée (aucune route pour ce chemin, ou pas pour cette méthode) : on le signale
+        // explicitement pour que le front bascule sur ses données de démo (voir docs/api-contrat.md).
+        $precedente = $erreur->getPrevious();
+        if ($precedente instanceof ResourceNotFoundException || $precedente instanceof MethodNotAllowedException) {
+            $corps['routeInconnue'] = true;
         }
 
         $event->setResponse(new JsonResponse(['code' => $code, 'message' => $message] + $corps, $code));
