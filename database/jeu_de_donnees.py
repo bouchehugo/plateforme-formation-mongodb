@@ -213,12 +213,16 @@ def inscriptions(maintenant: datetime, liste_formations: list[dict], liste_etudi
         annulee = len(resultat) < nombre_annulees
         if not annulee and places[f["numero"]] <= 0:
             continue
-        # Date d'inscription : quelques semaines avant le début, jamais dans le futur.
-        date = min(maintenant, f["dateDebut"] - timedelta(days=alea.randint(5, 60)))
+        # Date d'inscription : quelques semaines avant le début ; pour une formation à venir,
+        # dans les semaines passées (jamais dans le futur, et pas toutes le même jour).
+        date = f["dateDebut"] - timedelta(days=alea.randint(5, 60), hours=alea.randint(0, 10))
+        if date > maintenant:
+            date = maintenant - timedelta(days=alea.randint(2, 75), hours=alea.randint(0, 10))
         donnees = {"etudiant": e["numero"], "formation": f["numero"], "dateInscription": date,
                    "statut": "annulee" if annulee else "active"}
         if annulee:
-            donnees["dateAnnulation"] = min(maintenant, date + timedelta(days=alea.randint(1, 10)))
+            annulation = date + timedelta(days=alea.randint(1, 15), hours=alea.randint(1, 8))
+            donnees["dateAnnulation"] = min(maintenant - timedelta(hours=2), annulation)
         else:
             paires.add(paire)
             places[f["numero"]] -= 1
