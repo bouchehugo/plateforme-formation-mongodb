@@ -113,6 +113,41 @@ en saisissant `<script>…</script>` comme nom.
 - **En production**, il faudrait en plus servir le site en **HTTPS**, pour que le jeton et les mots de
   passe ne circulent jamais en clair, et restreindre CORS au nom de domaine du site.
 
+### 8.1 Connexion Atlas et gestion depuis le site
+
+Le navigateur ne se connecte jamais directement à Atlas. `frontend/server.js` publie seulement l’adresse
+de l’API dans `/config.js`; `frontend/public/js/api.js` envoie les requêtes JSON à Symfony. Le service
+`MongoDB\Client` de `backend/config/services.yaml` lit `MONGODB_URL` depuis `backend/.env.local`,
+sélectionne `MONGODB_DB=plateforme_formation` et injecte la base dans les repositories. Seul le serveur
+backend connaît donc l’URI Atlas. La route `GET /api/health` vérifie la connexion par `ping` et renvoie
+un état, sans divulguer l’URI.
+
+Atlas contrôle l’accès par l’utilisateur de la base (Database Access) et les adresses IP autorisées
+(Network Access). Sur le site, l’administrateur crée ou modifie une formation par les routes
+`POST /api/formations` et `PUT /api/formations/{id}` : `FormationController` vérifie son rôle et valide
+les champs avant que `FormationRepository` n’exécute `insertOne` ou `updateOne`. Les autres rôles
+disposent uniquement de leurs opérations autorisées. Les schémas MongoDB et les index restent une
+seconde barrière même si une écriture provient d’un script ou de Compass.
+
+**Extraits du code réel, sans identifiants** (`backend/config/services.yaml` et `backend/src/Repository/FormationRepository.php`) :
+
+```yaml
+MongoDB\Client:
+    arguments:
+        - '%mongodb.url%'
+        - { serverSelectionTimeoutMS: 5000 }
+MongoDB\Database:
+    factory: ['@MongoDB\Client', 'selectDatabase']
+    arguments:
+        - '%mongodb.db%'
+```
+
+```php
+return $this->collection->insertOne($formation + ['placesOccupees' => 0])->getInsertedId();
+```
+
+L’URI réelle et le mot de passe restent exclusivement dans `backend/.env.local`, qui est ignoré par Git.
+
 ## 9. Ce qui pourrait être amélioré
 
 - Jeton de rafraîchissement (refresh token) pour ne pas reconnecter l'utilisateur toutes les heures.
