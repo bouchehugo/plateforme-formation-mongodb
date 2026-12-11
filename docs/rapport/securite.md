@@ -148,6 +148,31 @@ return $this->collection->insertOne($formation + ['placesOccupees' => 0])->getIn
 
 L’URI réelle et le mot de passe restent exclusivement dans `backend/.env.local`, qui est ignoré par Git.
 
+### 8.2 Captures du projet Atlas
+
+Les vues suivantes montrent la configuration et les données observées au moment des captures.
+Les comptes de base et leurs droits sont distincts des comptes utilisés pour se connecter à MonCampus.
+
+**Vue du cluster Atlas.** La vue du projet TP_MongoDB présente le cluster actif, sa configuration et les indicateurs de connexions et d’activité. Le bouton Connect permet de préparer une connexion ; Browse collections ouvre les données.
+
+<img src="captures-atlas/01-cluster.png" alt="Vue du cluster Atlas" width="650">
+
+**Collections de plateforme_formation.** Data Explorer présente les six collections de la base partagée, ainsi que le nombre de documents, leur taille et leurs index. Ces valeurs correspondent à l’état de la base au moment de la capture et évoluent avec les opérations.
+
+<img src="captures-atlas/02-collections.png" alt="Collections de plateforme_formation" width="650">
+
+**Documents de la collection etudiants.** L’onglet Documents montre des profils étudiants sous forme de documents : identifiant ObjectId, date, adresse de démonstration, niveau et statut. La barre de recherche permet de filtrer les documents ; les onglets donnent accès aux agrégations, index et règles de validation.
+
+<img src="captures-atlas/03-etudiants.png" alt="Documents de la collection etudiants" width="650">
+
+**Utilisateurs de la base et rôles.** Database Users présente les utilisateurs MongoDB et leurs rôles : deux comptes disposent notamment de readWrite et dbAdmin sur plateforme_formation, tandis qu’un compte possède atlasAdmin. Ces comptes de base sont distincts des comptes de connexion à MonCampus.
+
+<img src="captures-atlas/04-utilisateurs.png" alt="Utilisateurs de la base et rôles" width="650">
+
+**Liste des adresses IP autorisées.** IP Access List affiche les origines réseau autorisées à joindre le cluster et leur état. Ici une adresse individuelle est active au moment de la capture. L’autorisation réseau complète l’authentification de l’utilisateur MongoDB.
+
+<img src="captures-atlas/05-acces-reseau.png" alt="Liste des adresses IP autorisées" width="650">
+
 ## 9. Ce qui pourrait être amélioré
 
 - Jeton de rafraîchissement (refresh token) pour ne pas reconnecter l'utilisateur toutes les heures.
