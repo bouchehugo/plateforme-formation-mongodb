@@ -6,7 +6,7 @@
 | Modèle de données MongoDB | `modele-donnees.md` + `diagrammes/` | Étudiant 1 |
 | Index et mesure des performances | `index-et-performances.md` | Étudiant 1 |
 | Contrat de l'API (routes, formats, erreurs) | `api-contrat.md` | Étudiants 2 et 3 |
-| Rapport technique (15 à 25 pages) | `rapport/` | Tous, coordonné par l'Étudiant 3 |
+| Rapport technique (20 pages, Word et PDF) | `rapport/Rapport_technique_MonCampus.docx` | Tous, coordonné par l'Étudiant 3 |
 | Présentation de soutenance | `rapport/` | Tous |
 
 Le cahier des charges et les diagrammes ont été réalisés sur la branche `docs/cahier-des-charges`,
