@@ -10,9 +10,9 @@ de bord et des statistiques. Base de données imposée : **MongoDB**.
 
 | Rôle (sujet) | Qui | Périmètre |
 |---|---|---|
-| Étudiant 1 · Base de données et backend | Valentin | Modélisation MongoDB, collections, peuplement, CRUD, agrégations, index et performances |
-| Étudiant 2 · Développement de l'application | Ben | Architecture, backend, authentification, rôles, règles de gestion, sécurité |
-| Étudiant 3 · Interface et statistiques | Hugo | Pages HTML/CSS, tableau de bord, graphiques, tests fonctionnels, documentation |
+| Étudiant 1 · Base de données et backend | Valentin SCHMITT | Modélisation MongoDB, collections, peuplement, CRUD, agrégations, index et performances |
+| Étudiant 2 · Développement de l'application | Ben TOURE | Architecture, backend, authentification, rôles, règles de gestion, sécurité |
+| Étudiant 3 · Interface et statistiques | Hugo BOUCHE | Pages HTML/CSS, tableau de bord, graphiques, tests fonctionnels, documentation |
 
 Chacun doit pouvoir expliquer tout le projet à la soutenance : lisez le code des autres.
 
