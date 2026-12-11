@@ -43,7 +43,7 @@
   - `FormationVoter` : seuls l'administrateur et le formateur responsable voient les inscrits d'une formation.
 - **Un étudiant ne s'inscrit que lui-même** : l'API prend son profil dans le jeton et ignore tout
   `etudiantId` envoyé dans la requête (`Controller/InscriptionController.php`).
-- **Un étudiant ne voit que les formations publiées** (`Repository/FormationRepository.php`).
+- **Un étudiant ne voit dans le catalogue que les formations publiées et à venir** (`Repository/FormationRepository.php`).
 - **Côté front**, chaque page vérifie le rôle et renvoie ailleurs un utilisateur non autorisé
   (`initPage` dans `frontend/public/js/layout.js`). C'est un confort d'affichage : **la vraie protection
   est dans l'API**, qui refait toutes les vérifications et répond 403.
